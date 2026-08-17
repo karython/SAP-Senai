@@ -1,0 +1,3195 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAP · Sistema de Alerta Preventivo — Protótipo</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Cdefs%3E%3ClinearGradient id="g" x1="0%25" y1="0%25" x2="100%25" y2="100%25"%3E%3Cstop offset="0%25" stop-color="%230f9e92"/%3E%3Cstop offset="23%25" stop-color="%23f4bb3c"/%3E%3Cstop offset="48%25" stop-color="%23e2564f"/%3E%3Cstop offset="72%25" stop-color="%237a5cc7"/%3E%3Cstop offset="100%25" stop-color="%234dc0b5"/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width="64" height="64" rx="18" fill="url(%23g)"/%3E%3Ccircle cx="32" cy="32" r="11" fill="%23181c3f"/%3E%3C/svg%3E'
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy-950: #181c3f;
+        --navy-900: #232a63;
+        --navy-800: #2c3480;
+        --navy-700: #3a44a3;
+        --teal: #0f9e92;
+        --teal-dark: #0c7d74;
+        --teal-light: #d6f2ee;
+        --gold: #f4bb3c;
+        --gold-dark: #d99e1c;
+        --coral: #e2564f;
+        --coral-light: #fbe2e0;
+        --amber-light: #fdf1d9;
+        --violet: #7a5cc7;
+        --violet-light: #ece5f9;
+        --paper: #f5f4f2;
+        --card: #ffffff;
+        --line: #e4e2de;
+        --ink: #1d1d29;
+        --ink-soft: #5c5c72;
+        --ink-faint: #8c8ca3;
+        --radius: 14px;
+        --shadow:
+          0 1px 2px rgba(24, 28, 63, 0.06),
+          0 8px 24px -12px rgba(24, 28, 63, 0.18);
+        --font-display: "Space Grotesk", "Inter", sans-serif;
+        --font-body: "Inter", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: var(--font-body);
+        background: var(--paper);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection {
+        background: var(--gold);
+        color: var(--navy-950);
+      }
+      a {
+        color: inherit;
+      }
+      button {
+        font-family: inherit;
+      }
+
+      /* ===== Layout shell ===== */
+      .shell {
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 252px;
+        flex-shrink: 0;
+        background: linear-gradient(
+          185deg,
+          var(--navy-950),
+          var(--navy-900) 60%,
+          var(--navy-800)
+        );
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        padding: 20px 16px 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 2px 6px 16px;
+      }
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        background: conic-gradient(
+          from -40deg,
+          var(--teal) 0 90deg,
+          var(--gold) 90deg 180deg,
+          var(--coral) 180deg 252deg,
+          var(--violet) 252deg 306deg,
+          #4dc0b5 306deg 360deg
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      }
+      .brand-mark::after {
+        content: "";
+        width: 15px;
+        height: 15px;
+        background: var(--navy-950);
+        border-radius: 50%;
+      }
+      .brand-text {
+        line-height: 1.15;
+      }
+      .brand-text .b1 {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 16.5px;
+        letter-spacing: 0.02em;
+      }
+      .brand-text .b2 {
+        font-size: 10px;
+        color: #b9beea;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-top: 2px;
+      }
+
+      .tier-switch {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 2px 2px 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        margin-bottom: 8px;
+      }
+      .tier-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #8890c9;
+        padding: 0 4px 6px;
+      }
+      .tier-btn {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #c7cbf2;
+        font-size: 12.6px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+      }
+      .tier-btn small {
+        display: block;
+        font-weight: 400;
+        font-size: 10.3px;
+        color: #9498c9;
+        margin-top: 1px;
+      }
+      .tier-btn:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .tier-btn.active {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.18);
+        color: #fff;
+      }
+      .tier-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      nav.mainnav {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        margin-top: 2px;
+      }
+      .navlabel {
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.11em;
+        color: #8890c9;
+        padding: 14px 12px 6px;
+      }
+      .navitem {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        color: #d6d9f5;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        border: none;
+        background: transparent;
+        width: 100%;
+        text-align: left;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease;
+      }
+      .navitem:hover {
+        background: rgba(255, 255, 255, 0.07);
+        color: #fff;
+      }
+      .navitem.active {
+        background: rgba(255, 255, 255, 0.13);
+        color: #fff;
+        box-shadow: inset 3px 0 0 var(--gold);
+      }
+      .navicon {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .navitem .count {
+        margin-left: auto;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        background: rgba(255, 255, 255, 0.12);
+        padding: 2px 6px;
+        border-radius: 20px;
+        color: #e7e9ff;
+      }
+      .navitem.active .count {
+        background: var(--gold);
+        color: var(--navy-950);
+        font-weight: 700;
+      }
+
+      .sidebar-foot {
+        margin-top: auto;
+        padding: 14px 10px 4px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .school-pill {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 12px;
+        color: #c7cbf2;
+      }
+      .school-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #4de0b0;
+        box-shadow: 0 0 0 3px rgba(77, 224, 176, 0.2);
+        flex-shrink: 0;
+      }
+
+      .mobtop {
+        display: none;
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        padding: 22px 32px 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      .topbar h1 {
+        font-family: var(--font-display);
+        font-size: 25px;
+        margin: 0 0 4px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .topbar .sub {
+        color: var(--ink-soft);
+        font-size: 13.5px;
+        margin: 0;
+        max-width: 560px;
+      }
+      .topbar-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding-bottom: 2px;
+        flex-wrap: wrap;
+      }
+      .content {
+        padding: 20px 32px 60px;
+      }
+
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--teal-dark);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .eyebrow::before {
+        content: "";
+        width: 16px;
+        height: 2px;
+        background: var(--teal);
+        display: inline-block;
+      }
+
+      .btn {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+        padding: 9px 15px;
+        border-radius: 9px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: 0.15s;
+      }
+      .btn:hover {
+        border-color: var(--navy-700);
+        color: var(--navy-800);
+      }
+      .btn-primary {
+        background: var(--navy-900);
+        color: #fff;
+        border-color: var(--navy-900);
+      }
+      .btn-primary:hover {
+        background: var(--navy-800);
+        color: #fff;
+      }
+      .btn-gold {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: var(--navy-950);
+      }
+      .btn-gold:hover {
+        background: var(--gold-dark);
+        color: var(--navy-950);
+      }
+      .btn-ghost {
+        background: transparent;
+        border-color: transparent;
+      }
+      .btn-sm {
+        padding: 6px 11px;
+        font-size: 12.5px;
+        border-radius: 7px;
+      }
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+      .pad {
+        padding: 20px;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .kpis {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      @media (max-width: 1000px) {
+        .kpis {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 560px) {
+        .kpis {
+          grid-template-columns: 1fr;
+        }
+      }
+      .kpi {
+        padding: 18px 18px 16px;
+        position: relative;
+        overflow: hidden;
+      }
+      .kpi .val {
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .kpi .lbl {
+        font-size: 12px;
+        color: var(--ink-soft);
+        margin-top: 7px;
+        font-weight: 500;
+      }
+      .kpi .tag {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        font-size: 16px;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px 3px 7px;
+        border-radius: 20px;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .badge .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+      }
+      .badge.alto {
+        background: var(--coral-light);
+        color: #a8332d;
+      }
+      .badge.alto .dot {
+        background: var(--coral);
+      }
+      .badge.medio {
+        background: var(--amber-light);
+        color: #93690b;
+      }
+      .badge.medio .dot {
+        background: var(--gold-dark);
+      }
+      .badge.baixo {
+        background: var(--teal-light);
+        color: var(--teal-dark);
+      }
+      .badge.baixo .dot {
+        background: var(--teal);
+      }
+      .badge.evadiu {
+        background: #e9e9f2;
+        color: #43435c;
+      }
+      .badge.evadiu .dot {
+        background: #6a6a87;
+      }
+      .badge.concluinte {
+        background: var(--violet-light);
+        color: #5236a3;
+      }
+      .badge.concluinte .dot {
+        background: var(--violet);
+      }
+      .badge.transferido {
+        background: #e6effa;
+        color: #245689;
+      }
+      .badge.transferido .dot {
+        background: #3f7fd6;
+      }
+      .badge.ativo {
+        background: #eef1f9;
+        color: #334066;
+      }
+      .badge.ativo .dot {
+        background: #5b6aa8;
+      }
+
+      .section-title {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 16px;
+        margin: 0 0 3px;
+      }
+      .section-desc {
+        font-size: 12.6px;
+        color: var(--ink-soft);
+        margin: 0 0 14px;
+        line-height: 1.5;
+      }
+      .tier-note {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--navy-700);
+        background: var(--violet-light);
+        padding: 4px 10px;
+        border-radius: 20px;
+        margin-bottom: 14px;
+      }
+
+      .dash-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 16px;
+        margin-top: 16px;
+        align-items: start;
+      }
+      @media (max-width: 980px) {
+        .dash-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .wheel-wrap {
+        display: flex;
+        gap: 22px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 6px 0 4px;
+      }
+      .wheel {
+        position: relative;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: conic-gradient(
+          #4c9f6b 0deg 72deg,
+          #3f7fd6 72deg 144deg,
+          #d8555a 144deg 216deg,
+          #8a63d1 216deg 288deg,
+          #e8973a 288deg 360deg
+        );
+        box-shadow:
+          inset 0 0 0 8px #fff,
+          0 0 0 1px var(--line);
+      }
+      .wheel-center {
+        position: absolute;
+        inset: 36px;
+        border-radius: 50%;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-mono);
+        z-index: 2;
+        text-align: center;
+        box-shadow: 0 0 0 1px var(--line);
+      }
+      .wheel-center b {
+        font-family: var(--font-display);
+        font-size: 15px;
+        color: var(--navy-900);
+      }
+      .wheel-center span {
+        font-size: 9.5px;
+        color: var(--ink-faint);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-top: 2px;
+      }
+      .wheel-seg {
+        position: absolute;
+        width: 50%;
+        height: 50%;
+        top: 0;
+        left: 50%;
+        transform-origin: 0% 100%;
+        cursor: pointer;
+      }
+      .wheel-legend {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        min-width: 190px;
+      }
+      .wl-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 12.6px;
+        cursor: pointer;
+        padding: 6px 8px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        transition: 0.15s;
+      }
+      .wl-item:hover,
+      .wl-item.active {
+        background: var(--paper);
+        border-color: var(--line);
+      }
+      .wl-swatch {
+        width: 11px;
+        height: 11px;
+        border-radius: 4px;
+        flex-shrink: 0;
+      }
+      .wl-item b {
+        font-weight: 700;
+      }
+      .wl-item small {
+        display: block;
+        color: var(--ink-faint);
+        font-size: 10.6px;
+      }
+
+      .barlist {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        margin-top: 6px;
+      }
+      .barrow {
+        display: grid;
+        grid-template-columns: 110px 1fr 34px;
+        align-items: center;
+        gap: 10px;
+        font-size: 12.5px;
+      }
+      .barrow.wide {
+        grid-template-columns: 130px 1fr 60px;
+      }
+      .barrow .name {
+        color: var(--ink-soft);
+        font-weight: 500;
+        cursor: default;
+      }
+      .bartrack {
+        height: 9px;
+        background: var(--paper);
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+      }
+      .barfill {
+        height: 100%;
+        border-radius: 20px;
+      }
+      .barrow .num {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        text-align: right;
+        color: var(--ink-soft);
+      }
+
+      .trend-svg {
+        width: 100%;
+        height: 120px;
+        display: block;
+      }
+      .trend-legend {
+        display: flex;
+        gap: 16px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      .tl-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11.5px;
+        color: var(--ink-soft);
+      }
+      .tl-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 16px 0;
+      }
+      .search {
+        flex: 1;
+        min-width: 180px;
+        position: relative;
+      }
+      .search input {
+        width: 100%;
+        padding: 9px 12px 9px 34px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        font-size: 13.5px;
+        background: #fff;
+      }
+      .search::before {
+        content: "⌕";
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ink-faint);
+        font-size: 15px;
+      }
+      .select {
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+        font-size: 13px;
+        color: var(--ink);
+        font-weight: 500;
+      }
+      .chip-filters {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        padding: 6px 12px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: #fff;
+        font-size: 12.3px;
+        font-weight: 600;
+        cursor: pointer;
+        color: var(--ink-soft);
+      }
+      .chip.active {
+        background: var(--navy-900);
+        color: #fff;
+        border-color: var(--navy-900);
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.2px;
+      }
+      thead th {
+        text-align: left;
+        font-size: 10.6px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--ink-faint);
+        padding: 0 14px 10px;
+        font-weight: 700;
+        border-bottom: 1px solid var(--line);
+      }
+      tbody td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      tbody tr {
+        cursor: pointer;
+        transition: background 0.12s;
+      }
+      tbody tr:hover {
+        background: var(--paper);
+      }
+      .stud-name {
+        font-weight: 700;
+      }
+      .stud-meta {
+        color: var(--ink-faint);
+        font-size: 11.6px;
+        margin-top: 1px;
+      }
+      .mini-dims {
+        display: flex;
+        gap: 3px;
+      }
+      .mini-dim {
+        width: 16px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--line);
+      }
+      .rowbtn {
+        color: var(--navy-700);
+        font-weight: 700;
+        font-size: 12.5px;
+      }
+      .empty-row td {
+        text-align: center;
+        color: var(--ink-faint);
+        padding: 30px;
+        font-size: 13px;
+      }
+
+      /* turma cards */
+      .turma-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+      }
+      .turma-card {
+        cursor: pointer;
+        transition:
+          transform 0.12s,
+          box-shadow 0.12s;
+      }
+      .turma-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 18px -6px rgba(24, 28, 63, 0.25);
+      }
+      .tc-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+      }
+      .tc-name {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 17px;
+      }
+      .tc-meta {
+        font-size: 11.6px;
+        color: var(--ink-faint);
+        margin-top: 3px;
+      }
+      .tc-occ {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        padding: 3px 9px;
+        border-radius: 20px;
+      }
+      .tc-dist {
+        display: flex;
+        height: 8px;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 12px 0 8px;
+        border: 1px solid var(--line);
+      }
+      .tc-dist span {
+        height: 100%;
+      }
+      .tc-stats {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11.4px;
+        color: var(--ink-soft);
+        margin-top: 10px;
+      }
+      .tc-stats b {
+        display: block;
+        font-family: var(--font-display);
+        font-size: 15px;
+        color: var(--ink);
+      }
+
+      /* funnel */
+      .funnel {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        margin-top: 14px;
+        flex-wrap: wrap;
+      }
+      .fstage {
+        flex: 1;
+        min-width: 120px;
+        text-align: center;
+        padding: 16px 10px;
+        position: relative;
+      }
+      .fstage:not(:last-child)::after {
+        content: "→";
+        position: absolute;
+        right: -4px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ink-faint);
+        font-size: 16px;
+      }
+      .fstage .fnum {
+        font-family: var(--font-display);
+        font-size: 24px;
+        font-weight: 700;
+      }
+      .fstage .flbl {
+        font-size: 11px;
+        color: var(--ink-soft);
+        margin-top: 4px;
+      }
+
+      /* drawer/modal */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 20, 40, 0.45);
+        backdrop-filter: blur(2px);
+        display: none;
+        align-items: stretch;
+        justify-content: flex-end;
+        z-index: 50;
+      }
+      .overlay.open {
+        display: flex;
+      }
+      .drawer {
+        width: min(600px, 100%);
+        background: var(--paper);
+        height: 100%;
+        overflow-y: auto;
+        box-shadow: -16px 0 40px rgba(0, 0, 0, 0.2);
+        animation: slidein 0.22s ease;
+      }
+      @keyframes slidein {
+        from {
+          transform: translateX(24px);
+          opacity: 0.4;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+      .drawer-head {
+        background: var(--navy-950);
+        color: #fff;
+        padding: 22px 26px 20px;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      .drawer-head .close {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        background: rgba(255, 255, 255, 0.12);
+        border: none;
+        color: #fff;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        line-height: 1;
+      }
+      .drawer-head .close:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+      .dh-name {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 700;
+        padding-right: 40px;
+      }
+      .dh-meta {
+        font-size: 12.3px;
+        color: #b9beea;
+        margin-top: 5px;
+      }
+      .drawer-body {
+        padding: 22px 26px 60px;
+      }
+      .dtabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid var(--line);
+        flex-wrap: wrap;
+      }
+      .dtab {
+        padding: 9px 4px;
+        margin-right: 14px;
+        font-size: 12.8px;
+        font-weight: 600;
+        color: var(--ink-faint);
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+        background: none;
+        border-top: none;
+        border-left: none;
+        border-right: none;
+      }
+      .dtab.active {
+        color: var(--navy-900);
+        border-bottom-color: var(--gold);
+      }
+      .dpane {
+        display: none;
+      }
+      .dpane.active {
+        display: block;
+      }
+
+      .field {
+        margin-bottom: 15px;
+      }
+      .field label {
+        display: block;
+        font-size: 12.1px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        margin-bottom: 6px;
+      }
+      .field .hint {
+        font-size: 11px;
+        color: var(--ink-faint);
+        margin-top: 5px;
+      }
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      @media (max-width: 460px) {
+        .field-row {
+          grid-template-columns: 1fr;
+        }
+      }
+      .slider-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      input[type="range"] {
+        flex: 1;
+        accent-color: var(--navy-800);
+      }
+      .slider-val {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        font-size: 13px;
+        width: 26px;
+        text-align: right;
+      }
+      textarea,
+      .field input[type="text"],
+      .field input[type="date"],
+      .field input[type="tel"],
+      .field input[type="email"],
+      .field input[type="number"],
+      .field select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 13.2px;
+        background: #fff;
+        resize: vertical;
+      }
+      textarea {
+        min-height: 70px;
+      }
+      .radio-grid {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .radio-pill {
+        padding: 7px 13px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        font-size: 12.3px;
+        font-weight: 600;
+        cursor: pointer;
+        background: #fff;
+        color: var(--ink-soft);
+      }
+      .radio-pill.checked {
+        background: var(--navy-900);
+        border-color: var(--navy-900);
+        color: #fff;
+      }
+      .checklist {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .chk-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        font-size: 13px;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+        cursor: pointer;
+      }
+      .chk-item input {
+        margin-top: 2px;
+      }
+      .chk-item.checked {
+        border-color: var(--coral);
+        background: var(--coral-light);
+      }
+
+      .dim-card {
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        padding: 14px 14px 12px;
+        margin-bottom: 12px;
+        background: #fff;
+      }
+      .dim-head {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 10px;
+      }
+      .dim-swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+      }
+      .dim-head b {
+        font-size: 13px;
+      }
+      .dim-head span {
+        margin-left: auto;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        color: var(--ink-soft);
+      }
+
+      .result-band {
+        border-radius: 11px;
+        padding: 14px 16px;
+        margin: 6px 0 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13.1px;
+        font-weight: 600;
+      }
+      .result-band .big {
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .section-block {
+        margin-bottom: 22px;
+      }
+      .subhead {
+        font-size: 11.8px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ink-faint);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .subhead .n {
+        font-family: var(--font-mono);
+        background: var(--paper);
+        border: 1px solid var(--line);
+        padding: 1px 7px;
+        border-radius: 20px;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+
+      .kanban {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-top: 18px;
+      }
+      @media (max-width: 900px) {
+        .kanban {
+          grid-template-columns: 1fr;
+        }
+      }
+      .kcol {
+        background: #efeee9;
+        border-radius: 14px;
+        padding: 12px;
+        min-height: 140px;
+      }
+      .kcol-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 6px 12px;
+      }
+      .kcol-head b {
+        font-size: 13px;
+      }
+      .kcol-head .n {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        background: #fff;
+        border: 1px solid var(--line);
+        padding: 1px 8px;
+        border-radius: 20px;
+      }
+      .kcard {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        padding: 12px 13px;
+        margin-bottom: 10px;
+        box-shadow: var(--shadow);
+      }
+      .kcard .ktitle {
+        font-weight: 700;
+        font-size: 13px;
+        margin-bottom: 3px;
+      }
+      .kcard .kstud {
+        font-size: 12px;
+        color: var(--ink-soft);
+        margin-bottom: 8px;
+      }
+      .kcard .ktype {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 2px 7px;
+        border-radius: 6px;
+        display: inline-block;
+        margin-bottom: 8px;
+      }
+      .ktype.universal {
+        background: var(--teal-light);
+        color: var(--teal-dark);
+      }
+      .ktype.seletiva {
+        background: var(--amber-light);
+        color: #93690b;
+      }
+      .ktype.indicativa {
+        background: var(--coral-light);
+        color: #a8332d;
+      }
+      .kcard .kactions {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .empty-kanban {
+        color: var(--ink-faint);
+        font-size: 12px;
+        text-align: center;
+        padding: 20px 8px;
+      }
+
+      .ba-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+      .ba-av {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #e9e9f7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: var(--navy-800);
+        flex-shrink: 0;
+      }
+      .ba-body {
+        flex: 1;
+        min-width: 180px;
+      }
+      .ba-name {
+        font-weight: 700;
+        font-size: 13.3px;
+      }
+      .ba-meta {
+        font-size: 11.7px;
+        color: var(--ink-faint);
+        margin-top: 2px;
+      }
+      .progress-track {
+        height: 6px;
+        background: var(--paper);
+        border-radius: 20px;
+        overflow: hidden;
+        margin-top: 8px;
+        border: 1px solid var(--line);
+        width: 220px;
+        max-width: 100%;
+      }
+      .progress-fill {
+        height: 100%;
+        background: var(--teal);
+        border-radius: 20px;
+      }
+
+      .callout {
+        border-radius: 12px;
+        padding: 14px 16px;
+        font-size: 12.7px;
+        line-height: 1.55;
+        display: flex;
+        gap: 11px;
+      }
+      .callout.info {
+        background: var(--teal-light);
+        color: #0b5a53;
+      }
+      .callout.gold {
+        background: var(--amber-light);
+        color: #7a5808;
+      }
+      .callout.violet {
+        background: var(--violet-light);
+        color: #4a3486;
+      }
+      .callout a {
+        font-weight: 700;
+        text-decoration: underline;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: var(--navy-950);
+        color: #fff;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.25s;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      .toast .dotok {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #4de0b0;
+      }
+
+      footer.foot {
+        padding: 26px 32px 40px;
+        color: var(--ink-faint);
+        font-size: 11.3px;
+        line-height: 1.6;
+      }
+      footer.foot a {
+        color: var(--navy-700);
+        text-decoration: none;
+        font-weight: 700;
+      }
+      footer.foot a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 860px) {
+        .sidebar {
+          position: fixed;
+          left: 0;
+          top: 0;
+          bottom: 0;
+          z-index: 60;
+          transform: translateX(-100%);
+          transition: transform 0.2s ease;
+          box-shadow: 20px 0 40px rgba(0, 0, 0, 0.25);
+        }
+        .sidebar.open {
+          transform: translateX(0);
+        }
+        .mobtop {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 14px 18px;
+          background: var(--navy-950);
+          color: #fff;
+          position: sticky;
+          top: 0;
+          z-index: 40;
+        }
+        .mobtop button {
+          background: rgba(255, 255, 255, 0.12);
+          border: none;
+          color: #fff;
+          width: 34px;
+          height: 34px;
+          border-radius: 8px;
+          font-size: 16px;
+          cursor: pointer;
+        }
+        .mobtop .brand-text .b1 {
+          font-size: 15px;
+        }
+        .topbar {
+          padding: 18px 18px 0;
+        }
+        .content {
+          padding: 16px 18px 50px;
+        }
+        .scrim {
+          display: none;
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.4);
+          z-index: 55;
+        }
+        .scrim.show {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="mobtop">
+      <button id="mobMenuBtn" aria-label="Abrir menu">☰</button>
+      <div class="brand-mark" style="width: 28px; height: 28px"></div>
+      <div class="brand-text"><div class="b1">SAP</div></div>
+    </div>
+    <div class="scrim" id="scrim"></div>
+
+    <div class="shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-mark"></div>
+          <div class="brand-text">
+            <div class="b1">SAP</div>
+            <div class="b2">Programa Brasil na Escola</div>
+          </div>
+        </div>
+
+        <div class="tier-switch" id="tierSwitch">
+          <div class="tier-label">Nível de acesso</div>
+        </div>
+
+        <nav class="mainnav" id="mainNav"></nav>
+
+        <div class="sidebar-foot">
+          <div class="school-pill">
+            <span class="school-dot"></span> Unidade Cora Coralina · 6 turmas
+            ativas
+          </div>
+        </div>
+      </aside>
+
+      <div class="main">
+        <div class="topbar" id="topbar"></div>
+        <div class="content" id="content"></div>
+        <footer class="foot">
+          <div>
+            ©
+            <strong
+              ><a
+                href="https://karythongomes.com.br"
+                target="_blank"
+                rel="noreferrer"
+                >GomesTchnology</a
+              ></strong
+            >
+            — desenvolvimento do protótipo.
+          </div>
+          <div>
+            Protótipo funcional construído sobre o modelo do
+            <strong>Sistema de Alerta Preventivo (SAP)</strong> — Programa
+            Brasil na Escola, MEC (Guia SAP v1.2022) — com a lógica de
+            mapeamento inspirada na avaliação de impacto do sistema de alerta
+            preventivo da Guatemala (Haimovich, Vazquez &amp; Adelman, 2021) e
+            na estratégia Busca Ativa Escolar (UNICEF · Undime). Estrutura de
+            indicadores de entrada/processo/saída e visão por níveis
+            (estratégico/tático/operacional) e por turma foram adicionadas para
+            uso institucional. Dados fictícios para fins de demonstração.
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="drawer" id="drawer"></div>
+    </div>
+    <div class="toast" id="toast">
+      <span class="dotok"></span><span id="toastMsg"></span>
+    </div>
+
+    <script>
+      /* ======================================================================
+   SAP — PROTÓTIPO · dados em memória (sem backend)
+   Modelo: Guia SAP (Brasil na Escola/MEC) — 5 dimensões IAFREE, ciclo de
+   4 passos, 3 níveis de ação preventiva, Busca Ativa Escolar.
+   Extensão institucional: indicadores de ENTRADA (Recepção/Matrícula),
+   de PROCESSO (Mapeamento → Escuta → Ações) e de SAÍDA (conclusão,
+   evasão, transferência), navegáveis em 3 níveis (Estratégico / Tático /
+   Operacional) e com visão agregada por turma.
+   ====================================================================== */
+
+      const DIMENSIONS = [
+        {
+          key: "esc",
+          label: "E-ESC · Escola",
+          full: "Condições materiais e de infraestrutura da escola e do aluno",
+          color: "#4c9f6b",
+        },
+        {
+          key: "prof",
+          label: "E-PROF · Pedagógico",
+          full: "Qualidade e flexibilidade pedagógica/didática",
+          color: "#3f7fd6",
+        },
+        {
+          key: "fam",
+          label: "E-FAM · Família",
+          full: "Suporte familiar, engajamento e parentalidade",
+          color: "#d8555a",
+        },
+        {
+          key: "com",
+          label: "E-COM · Comunidade",
+          full: "Acessibilidade, frequência e contexto de violência",
+          color: "#8a63d1",
+        },
+        {
+          key: "est",
+          label: "E-EST · Estudante",
+          full: "Aspectos emocionais, engajamento e trajetória (reprovação)",
+          color: "#e8973a",
+        },
+      ];
+      const WEIGHTS = {
+        esc: 0.18,
+        prof: 0.15,
+        fam: 0.27,
+        com: 0.15,
+        est: 0.25,
+      };
+
+      const GATILHOS = [
+        "Gravidez na adolescência / parentalidade precoce",
+        "Trabalho incompatível com a carga horária do curso",
+        "Violência doméstica ou familiar",
+        "Dependência química (aluno ou família)",
+        "Problema grave de saúde física ou mental",
+        "Medida socioeducativa em cumprimento",
+      ];
+
+      const TURMAS_META = {
+        "Segurança do Trabalho 8F": {
+          instrutor: "Marcos Lima",
+          turno: "Manhã",
+          capacidade: 26,
+          dataInicio: "2026-02-03",
+        },
+        "Elétrica 24B": {
+          instrutor: "Renata Vidal",
+          turno: "Noite",
+          capacidade: 26,
+          dataInicio: "2026-02-03",
+        },
+        "Logística 22A": {
+          instrutor: "Paulo Sérgio",
+          turno: "Tarde",
+          capacidade: 24,
+          dataInicio: "2026-02-10",
+        },
+        "Informática 31A": {
+          instrutor: "Débora Nakamura",
+          turno: "Manhã",
+          capacidade: 28,
+          dataInicio: "2026-02-03",
+        },
+        "Design Gráfico 16F": {
+          instrutor: "Cassio Frazão",
+          turno: "Noite",
+          capacidade: 28,
+          dataInicio: "2026-02-10",
+        },
+        "Mecânica 19A": {
+          instrutor: "Sandra Miquelin",
+          turno: "Tarde",
+          capacidade: 22,
+          dataInicio: "2026-02-17",
+        },
+      };
+      const TURMAS = Object.keys(TURMAS_META);
+
+      function seedStudents() {
+        const nomes = [
+          "Ana Beatriz Souza",
+          "Bruno Carvalho Lima",
+          "Camila Ferreira Dias",
+          "Daniel Rocha Pinto",
+          "Eduarda Martins Alves",
+          "Felipe Nogueira Reis",
+          "Gabriela Ramos Costa",
+          "Heitor Almeida Vaz",
+          "Isadora Barbosa Melo",
+          "João Pedro Xavier",
+          "Karina Duarte Moura",
+          "Lucas Andrade Farias",
+          "Maria Clara Teixeira",
+          "Nicolas Batista Gomes",
+          "Olívia Cardoso Neves",
+          "Pedro Henrique Sá",
+          "Rafaela Monteiro Braga",
+          "Samuel Correia Vieira",
+          "Talita Freitas Nunes",
+          "Vinícius Prado Lopes",
+          "Yasmin Ribeiro Castro",
+          "William Costa Duarte",
+        ];
+        const rnd = (a, b) => Math.round(a + Math.random() * (b - a));
+        const escolaridades = [
+          "Ensino Médio completo",
+          "Ensino Médio incompleto",
+          "Ensino Fundamental completo",
+        ];
+        const rendas = [
+          "Até 1 salário mínimo",
+          "De 1 a 2 salários mínimos",
+          "De 2 a 3 salários mínimos",
+          "Acima de 3 salários mínimos",
+        ];
+        const transportes = [
+          "A pé",
+          "Transporte público",
+          "Transporte escolar gratuito",
+          "Veículo próprio/família",
+        ];
+        const comoConheceu = [
+          "Indicação de familiar/amigo",
+          "Redes sociais",
+          "CRAS/órgão público",
+          "Visita à unidade",
+          "Escola de origem",
+        ];
+
+        return nomes.map((nome, i) => {
+          const bias = i < 5 ? 62 : i < 12 ? 38 : 14;
+          const dims = {};
+          DIMENSIONS.forEach(
+            (d) =>
+              (dims[d.key] = Math.max(
+                0,
+                Math.min(100, rnd(bias - 20, bias + 26)),
+              )),
+          );
+          const gatilhos =
+            i < 5 && Math.random() < 0.55
+              ? [GATILHOS[rnd(0, GATILHOS.length - 1)]]
+              : [];
+          let status = "ativo";
+          if (i === 20) status = "evadido";
+          if (i === 21) status = "evadido";
+          if (i === 19) status = "concluinte";
+          if (i === 18) status = "transferido";
+          const turma = TURMAS[i % TURMAS.length];
+          return {
+            id: "st" + (i + 1),
+            nome,
+            turma,
+            dims,
+            gatilhos,
+            status,
+            dataEntrada: TURMAS_META[turma].dataInicio,
+            dataSaida:
+              status !== "ativo"
+                ? "2026-06-" + String(10 + (i % 15)).padStart(2, "0")
+                : null,
+            motivoSaida:
+              status === "evadido"
+                ? "Dificuldade de conciliar trabalho e curso"
+                : status === "transferido"
+                  ? "Mudança de município"
+                  : null,
+            matricula: {
+              idade: rnd(16, 29),
+              telefone: "(11) 9" + rnd(1000, 9999) + "-" + rnd(1000, 9999),
+              responsavel: rnd(0, 1)
+                ? nome.split(" ")[0] + " (responsável)"
+                : "",
+              transporte: transportes[rnd(0, transportes.length - 1)],
+              trabalha: rnd(0, 2) === 0,
+              renda: rendas[rnd(0, rendas.length - 1)],
+              beneficioSocial: rnd(0, 3) === 0,
+              moraCom: rnd(0, 1)
+                ? "Família (pais/responsáveis)"
+                : "Sozinho(a) ou com colegas",
+              escolaridade: escolaridades[rnd(0, escolaridades.length - 1)],
+              reprovouAntes: rnd(0, 2) === 0,
+              abandonouAntes: rnd(0, 3) === 0,
+              comoConheceu: comoConheceu[rnd(0, comoConheceu.length - 1)],
+              expectativa: rnd(3, 5),
+            },
+            historico: [{ data: "2026-03-10", dims: { ...dims } }],
+            escuta:
+              i < 9
+                ? {
+                    realizada: i < 6,
+                    data: "2026-05-04",
+                    resumo:
+                      i < 6
+                        ? "Relato de faltas frequentes associadas à necessidade de trabalhar e dificuldade de deslocamento até a unidade. Família receptiva ao diálogo."
+                        : "",
+                    encaminhamentos:
+                      i < 6
+                        ? ["Apoio pedagógico focal", "Diálogo com a família"]
+                        : [],
+                  }
+                : {
+                    realizada: false,
+                    data: "",
+                    resumo: "",
+                    encaminhamentos: [],
+                  },
+            acoes: [],
+            buscaAtivaStatus:
+              status === "evadido"
+                ? i === 20
+                  ? "em_contato"
+                  : "sem_contato"
+                : null,
+            buscaAtivaLog:
+              status === "evadido"
+                ? [
+                    {
+                      data: "2026-06-02",
+                      nota: "Tentativa de contato telefônico com a família — sem retorno.",
+                    },
+                  ]
+                : [],
+          };
+        });
+      }
+
+      let STUDENTS = seedStudents();
+
+      (function seedAcoes() {
+        const alto = STUDENTS.filter((s) => s.status === "ativo")
+          .sort((a, b) => riskScore(b) - riskScore(a))
+          .slice(0, 7);
+        const bank = [
+          {
+            tipo: "universal",
+            titulo: "Roda de acolhimento — início de bimestre",
+            status: "concluida",
+          },
+          {
+            tipo: "seletiva",
+            titulo: "Acompanhamento Personalizado das Aprendizagens",
+            status: "andamento",
+          },
+          {
+            tipo: "seletiva",
+            titulo: "Estratégia Socioemocional (grupo de apoio)",
+            status: "pendente",
+          },
+          {
+            tipo: "indicativa",
+            titulo: "Encaminhamento ao Conselho Tutelar",
+            status: "andamento",
+          },
+          {
+            tipo: "indicativa",
+            titulo: "Encaminhamento à rede de saúde/CRAS",
+            status: "pendente",
+          },
+          {
+            tipo: "seletiva",
+            titulo: "Reforço escolar — Língua Portuguesa",
+            status: "concluida",
+          },
+          {
+            tipo: "universal",
+            titulo: "Visita guiada de reengajamento",
+            status: "pendente",
+          },
+        ];
+        alto.forEach((s, i) => {
+          if (bank[i]) s.acoes.push({ ...bank[i], id: "ac" + i });
+        });
+      })();
+
+      function riskScore(s) {
+        let base = 0;
+        DIMENSIONS.forEach((d) => (base += s.dims[d.key] * WEIGHTS[d.key]));
+        return Math.round(base);
+      }
+      function riskBand(s) {
+        if (s.gatilhos.length > 0) return "alto";
+        const sc = riskScore(s);
+        if (sc >= 60) return "alto";
+        if (sc >= 35) return "medio";
+        return "baixo";
+      }
+      function bandLabel(b) {
+        return {
+          alto: "Alto risco",
+          medio: "Médio risco",
+          baixo: "Baixo risco",
+        }[b];
+      }
+      function statusLabel(st) {
+        return {
+          ativo: "Ativo",
+          concluinte: "Concluinte",
+          evadido: "Evadido",
+          transferido: "Transferido",
+        }[st];
+      }
+      function ativos() {
+        return STUDENTS.filter((s) => s.status === "ativo");
+      }
+      function turmaStudents(t) {
+        return STUDENTS.filter((s) => s.turma === t);
+      }
+
+      /* ---------------- tiers / routing ---------------- */
+      const TIERS = [
+        {
+          key: "estrategico",
+          label: "Estratégico",
+          who: "Coordenação · Gerência",
+          color: "#8a63d1",
+          views: ["dashboard", "turmas"],
+        },
+        {
+          key: "tatico",
+          label: "Tático",
+          who: "SOE · Matrícula",
+          color: "#3f7fd6",
+          views: ["dashboard", "turmas", "recepcao", "mapeamento", "busca"],
+        },
+        {
+          key: "operacional",
+          label: "Operacional",
+          who: "SOE · Instrutores",
+          color: "#0f9e92",
+          views: ["dashboard", "mapeamento", "escuta", "acoes", "busca"],
+        },
+      ];
+      let TIER = "tatico";
+      let VIEW = "dashboard";
+
+      const VIEW_META = {
+        dashboard: { label: "Visão geral", icon: "◧" },
+        turmas: { label: "Turmas", icon: "▦" },
+        recepcao: { label: "Recepção (entrada)", icon: "①" },
+        mapeamento: { label: "Mapeamento de risco", icon: "②" },
+        escuta: { label: "Escuta ativa", icon: "③" },
+        acoes: { label: "Ações preventivas", icon: "④" },
+        busca: { label: "Busca ativa (saída)", icon: "↺" },
+      };
+
+      const $ = (sel) => document.querySelector(sel);
+      const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+      function renderTierSwitch() {
+        const box = $("#tierSwitch");
+        box.innerHTML =
+          `<div class="tier-label">Nível de acesso</div>` +
+          TIERS.map(
+            (t) => `
+    <button class="tier-btn ${TIER === t.key ? "active" : ""}" data-tier="${t.key}">
+      <span class="tier-dot" style="background:${t.color}"></span>
+      <span>${t.label}<small>${t.who}</small></span>
+    </button>`,
+          ).join("");
+        box.querySelectorAll(".tier-btn").forEach((b) =>
+          b.addEventListener("click", () => {
+            TIER = b.dataset.tier;
+            const allowed = TIERS.find((t) => t.key === TIER).views;
+            if (!allowed.includes(VIEW)) VIEW = allowed[0];
+            renderTierSwitch();
+            renderNav();
+            render();
+            closeSidebarMobile();
+          }),
+        );
+      }
+      function renderNav() {
+        const allowed = TIERS.find((t) => t.key === TIER).views;
+        const nav = $("#mainNav");
+        nav.innerHTML =
+          `<div class="navlabel">Ciclo do SAP</div>` +
+          allowed
+            .map(
+              (v) => `
+    <button class="navitem ${VIEW === v ? "active" : ""}" data-view="${v}"><span class="navicon">${VIEW_META[v].icon}</span> ${VIEW_META[v].label} <span class="count" id="c-${v}">0</span></button>
+  `,
+            )
+            .join("");
+        nav
+          .querySelectorAll(".navitem")
+          .forEach((b) =>
+            b.addEventListener("click", () => setView(b.dataset.view)),
+          );
+      }
+      function setView(v) {
+        VIEW = v;
+        renderNav();
+        render();
+        closeSidebarMobile();
+        $(".content").scrollTop = 0;
+        window.scrollTo(0, 0);
+      }
+
+      function updateCounts() {
+        const a = ativos();
+        const set = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+        set("c-dashboard", a.filter((s) => riskBand(s) === "alto").length);
+        set("c-turmas", TURMAS.length);
+        set("c-recepcao", a.length);
+        set("c-mapeamento", a.length);
+        set(
+          "c-escuta",
+          a.filter((s) => riskBand(s) !== "baixo" && !s.escuta.realizada)
+            .length,
+        );
+        set(
+          "c-acoes",
+          a.reduce(
+            (n, s) =>
+              n + s.acoes.filter((x) => x.status !== "concluida").length,
+            0,
+          ),
+        );
+        set("c-busca", STUDENTS.filter((s) => s.status === "evadido").length);
+      }
+
+      function toast(msg) {
+        $("#toastMsg").textContent = msg;
+        const t = $("#toast");
+        t.classList.add("show");
+        clearTimeout(window.__toastT);
+        window.__toastT = setTimeout(() => t.classList.remove("show"), 2700);
+      }
+
+      function render() {
+        updateCounts();
+        if (VIEW === "dashboard") renderDashboard();
+        else if (VIEW === "turmas") renderTurmas();
+        else if (VIEW === "recepcao") renderRecepcao();
+        else if (VIEW === "mapeamento") renderMapeamento();
+        else if (VIEW === "escuta") renderEscuta();
+        else if (VIEW === "acoes") renderAcoes();
+        else if (VIEW === "busca") renderBusca();
+      }
+
+      function tierBanner() {
+        const t = TIERS.find((x) => x.key === TIER);
+        return `<div class="tier-note"><span style="width:7px;height:7px;border-radius:50%;background:${t.color};display:inline-block;"></span> Visão ${t.label} · ${t.who}</div>`;
+      }
+
+      /* ================= DASHBOARD ================= */
+      function renderDashboard() {
+        const all = STUDENTS;
+        const act = ativos();
+        const altos = act.filter((s) => riskBand(s) === "alto").length;
+        const medios = act.filter((s) => riskBand(s) === "medio").length;
+        const baixos = act.filter((s) => riskBand(s) === "baixo").length;
+        const concluintes = all.filter((s) => s.status === "concluinte").length;
+        const evadidos = all.filter((s) => s.status === "evadido").length;
+        const transferidos = all.filter(
+          (s) => s.status === "transferido",
+        ).length;
+        const totalEntradas = all.length;
+        const taxaEvasao = totalEntradas
+          ? Math.round((evadidos / totalEntradas) * 100)
+          : 0;
+        const acoesAndamento = act.reduce(
+          (n, s) => n + s.acoes.filter((a) => a.status === "andamento").length,
+          0,
+        );
+        const acoesPendentes = act.reduce(
+          (n, s) => n + s.acoes.filter((a) => a.status === "pendente").length,
+          0,
+        );
+        const escutasPendentes = act.filter(
+          (s) => riskBand(s) !== "baixo" && !s.escuta.realizada,
+        ).length;
+
+        $("#topbar").innerHTML = `
+    <div>
+      <div class="eyebrow">Painel · atualizado agora</div>
+      <h1>Visão geral do SAP</h1>
+      <p class="sub">Indicadores de entrada, processo e saída consolidados — nível ${TIERS.find((t) => t.key === TIER).label.toLowerCase()}.</p>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" onclick="toast('Exportação simulada — em produção geraria um PDF/CSV do diagnóstico.')">⇩ Exportar diagnóstico</button>
+      ${TIER !== "estrategico" ? `<button class="btn btn-primary" onclick="setView('mapeamento')">Ir ao mapeamento →</button>` : `<button class="btn btn-primary" onclick="setView('turmas')">Ver turmas →</button>`}
+    </div>`;
+
+        let html = tierBanner();
+
+        // ---- ESTRATÉGICO: funil entrada → saída + comparativo de turmas ----
+        if (TIER === "estrategico") {
+          html += `
+    <div class="card pad">
+      <div class="section-title">Funil de matrícula — entrada e saída</div>
+      <div class="section-desc">Indicadores agregados de todas as turmas desde o início do ciclo letivo.</div>
+      <div class="funnel">
+        <div class="fstage"><div class="fnum">${totalEntradas}</div><div class="flbl">Matriculados (entrada)</div></div>
+        <div class="fstage"><div class="fnum" style="color:var(--navy-700);">${act.length}</div><div class="flbl">Ativos hoje</div></div>
+        <div class="fstage"><div class="fnum" style="color:var(--violet);">${concluintes}</div><div class="flbl">Concluintes</div></div>
+        <div class="fstage"><div class="fnum" style="color:var(--coral);">${evadidos}</div><div class="flbl">Evadidos</div></div>
+        <div class="fstage"><div class="fnum" style="color:#3f7fd6;">${transferidos}</div><div class="flbl">Transferidos</div></div>
+      </div>
+    </div>
+
+    <div class="grid kpis" style="margin-top:16px;">
+      <div class="card kpi"><div class="tag" style="background:var(--coral-light);color:#a8332d;">%</div><div class="val">${taxaEvasao}%</div><div class="lbl">Taxa de evasão geral</div></div>
+      <div class="card kpi"><div class="tag" style="background:var(--violet-light);color:#5236a3;">%</div><div class="val">${totalEntradas ? Math.round((concluintes / totalEntradas) * 100) : 0}%</div><div class="lbl">Taxa de conclusão</div></div>
+      <div class="card kpi"><div class="tag" style="background:var(--coral-light);color:#a8332d;">⚠</div><div class="val">${altos}</div><div class="lbl">Ativos em alto risco agora</div></div>
+      <div class="card kpi"><div class="tag" style="background:#e9e9f2;color:#43435c;">▦</div><div class="val">${TURMAS.length}</div><div class="lbl">Turmas monitoradas</div></div>
+    </div>
+
+    <div class="card pad" style="margin-top:16px;">
+      <div class="section-title">Comparativo entre turmas</div>
+      <div class="section-desc">Taxa de evasão e proporção de alto risco por turma — clique para abrir o detalhe.</div>
+      <div class="barlist">
+        ${TURMAS.map((t) => {
+          const list = turmaStudents(t);
+          const evad = list.filter((s) => s.status === "evadido").length;
+          const pct = list.length ? Math.round((evad / list.length) * 100) : 0;
+          return `<div class="barrow wide" style="cursor:pointer;" onclick="openTurma('${t}')">
+            <div class="name">${t}</div>
+            <div class="bartrack"><div class="barfill" style="width:${pct}%;background:var(--coral);"></div></div>
+            <div class="num">${pct}% evasão</div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+        }
+
+        // ---- TÁTICO: KPIs + roda + turmas resumidas + prioridade ----
+        if (TIER === "tatico") {
+          html += `
+    <div class="grid kpis">
+      <div class="card kpi"><div class="tag" style="background:var(--teal-light);color:var(--teal-dark);">◧</div><div class="val">${act.length}/${totalEntradas}</div><div class="lbl">Ativos / total já matriculado</div></div>
+      <div class="card kpi"><div class="tag" style="background:var(--coral-light);color:#a8332d;">⚠</div><div class="val">${altos}</div><div class="lbl">Estudantes em alto risco</div></div>
+      <div class="card kpi"><div class="tag" style="background:var(--amber-light);color:#93690b;">◔</div><div class="val">${escutasPendentes}</div><div class="lbl">Escutas ativas pendentes</div></div>
+      <div class="card kpi"><div class="tag" style="background:#e9e9f2;color:#43435c;">↺</div><div class="val">${evadidos}</div><div class="lbl">Em busca ativa</div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="card pad">
+        <div class="section-title">Roda de fatores de risco · IAFREE</div>
+        <div class="section-desc">Clique numa dimensão para ver quantos estudantes têm essa dimensão como principal fator.</div>
+        <div class="wheel-wrap"><div class="wheel" id="wheel">
+          ${DIMENSIONS.map((d, i) => `<div class="wheel-seg" data-dim="${d.key}" style="transform:rotate(${i * 72}deg) skewY(-18deg)" title="${d.label}"></div>`).join("")}
+          <div class="wheel-center"><b>${act.length}</b><span>Mapeados</span></div>
+        </div><div class="wheel-legend" id="wheelLegend"></div></div>
+      </div>
+      <div class="card pad">
+        <div class="section-title">Turmas — visão rápida</div>
+        <div class="barlist">
+          ${TURMAS.map((t) => {
+            const list = turmaStudents(t).filter((s) => s.status === "ativo");
+            const alt = list.filter((s) => riskBand(s) === "alto").length;
+            return `<div class="barrow wide" style="cursor:pointer;" onclick="openTurma('${t}')"><div class="name">${t}</div><div class="bartrack"><div class="barfill" style="width:${list.length ? Math.round((alt / list.length) * 100) : 0}%;background:var(--navy-700);"></div></div><div class="num">${alt}/${list.length}</div></div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+    <div class="card pad" style="margin-top:16px;">
+      <div class="section-title">Estudantes que exigem atenção imediata</div>
+      <div class="section-desc">Alto risco com fator desencadeador identificado.</div>
+      ${renderPriorityList()}
+    </div>`;
+        }
+
+        // ---- OPERACIONAL: tarefas do dia + lista prioritária ----
+        if (TIER === "operacional") {
+          html += `
+    <div class="grid kpis">
+      <div class="card kpi"><div class="tag" style="background:var(--coral-light);color:#a8332d;">⚠</div><div class="val">${altos}</div><div class="lbl">Estudantes em alto risco</div></div>
+      <div class="card kpi"><div class="tag" style="background:var(--amber-light);color:#93690b;">◐</div><div class="val">${escutasPendentes}</div><div class="lbl">Escutas ativas a realizar</div></div>
+      <div class="card kpi"><div class="tag" style="background:#eef1f9;color:#334066;">◔</div><div class="val">${acoesAndamento}</div><div class="lbl">Ações em andamento</div></div>
+      <div class="card kpi"><div class="tag" style="background:var(--teal-light);color:var(--teal-dark);">☐</div><div class="val">${acoesPendentes}</div><div class="lbl">Ações a iniciar</div></div>
+    </div>
+    <div class="card pad" style="margin-top:16px;">
+      <div class="section-title">Fila de trabalho de hoje</div>
+      <div class="section-desc">Priorizado por risco — comece pelos estudantes com fator desencadeador.</div>
+      ${renderPriorityList()}
+    </div>
+    <div class="dash-grid" style="margin-top:16px;">
+      <div class="card pad">
+        <div class="section-title">Roda de fatores de risco · IAFREE</div>
+        <div class="wheel-wrap"><div class="wheel" id="wheel">
+          ${DIMENSIONS.map((d, i) => `<div class="wheel-seg" data-dim="${d.key}" style="transform:rotate(${i * 72}deg) skewY(-18deg)" title="${d.label}"></div>`).join("")}
+          <div class="wheel-center"><b>${act.length}</b><span>Mapeados</span></div>
+        </div><div class="wheel-legend" id="wheelLegend"></div></div>
+      </div>
+      <div class="card pad">
+        <div class="section-title">Distribuição por nível de risco</div>
+        <div class="barlist">
+          ${barRow("Alto risco", altos, act.length, "var(--coral)")}
+          ${barRow("Médio risco", medios, act.length, "var(--gold)")}
+          ${barRow("Baixo risco", baixos, act.length, "var(--teal)")}
+        </div>
+      </div>
+    </div>`;
+        }
+
+        html += `
+    <div class="card pad" style="margin-top:16px;">
+      <div class="section-title">Evolução do mapeamento bimestral</div>
+      <div class="section-desc">Comparativo simulado entre as aplicações de março, maio e setembro — média de risco por dimensão.</div>
+      ${renderTrendChart()}
+    </div>`;
+
+        $("#content").innerHTML = html;
+        if ($("#wheel")) drawWheel();
+      }
+
+      function barRow(label, val, total, color) {
+        const pct = total ? Math.round((val / total) * 100) : 0;
+        return `<div class="barrow"><div class="name">${label}</div><div class="bartrack"><div class="barfill" style="width:${pct}%;background:${color};"></div></div><div class="num">${val}</div></div>`;
+      }
+      function drawWheel() {
+        const legend = $("#wheelLegend");
+        if (!legend) return;
+        legend.innerHTML = DIMENSIONS.map((d) => {
+          const n = ativos().filter((s) => topDimension(s) === d.key).length;
+          return `<div class="wl-item" data-dim="${d.key}"><span class="wl-swatch" style="background:${d.color}"></span><div><b>${d.label}</b><small>${d.full}</small></div><span style="margin-left:auto;font-family:var(--font-mono);font-weight:700;">${n}</span></div>`;
+        }).join("");
+      }
+      function topDimension(s) {
+        let best = "esc",
+          bv = -1;
+        DIMENSIONS.forEach((d) => {
+          if (s.dims[d.key] > bv) {
+            bv = s.dims[d.key];
+            best = d.key;
+          }
+        });
+        return best;
+      }
+
+      function renderTrendChart() {
+        const stages = ["Mar", "Mai", "Set"];
+        const w = 680,
+          h = 140,
+          pad = 30;
+        function rnd2(a, b, seedStr) {
+          let h = 0;
+          for (const c of seedStr) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+          return a + (h % (b - a + 1));
+        }
+        const seriesFor = (dimKey) =>
+          stages.map((_, i) => {
+            const list = ativos();
+            const avg =
+              list.reduce(
+                (sum, s) =>
+                  sum +
+                  Math.max(8, s.dims[dimKey] - (2 - i) * rnd2(6, 14, s.id + i)),
+                0,
+              ) / (list.length || 1);
+            return Math.round(avg);
+          });
+        const points = DIMENSIONS.map((d) => ({ d, vals: seriesFor(d.key) }));
+        const x = (i) => pad + i * ((w - pad * 2) / (stages.length - 1));
+        const y = (v) => h - 20 - (v / 100) * (h - 40);
+        let svg = `<svg class="trend-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
+        for (let g = 0; g <= 100; g += 25) {
+          svg += `<line x1="${pad}" y1="${y(g)}" x2="${w - pad}" y2="${y(g)}" stroke="#e4e2de" stroke-width="1"/>`;
+        }
+        points.forEach((p) => {
+          const d = p.vals
+            .map((v, i) => (i === 0 ? "M" : "L") + x(i) + " " + y(v))
+            .join(" ");
+          svg += `<path d="${d}" fill="none" stroke="${p.d.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+          p.vals.forEach(
+            (v, i) =>
+              (svg += `<circle cx="${x(i)}" cy="${y(v)}" r="3.4" fill="${p.d.color}"/>`),
+          );
+        });
+        stages.forEach(
+          (s, i) =>
+            (svg += `<text x="${x(i)}" y="${h - 4}" font-size="10.5" fill="#8c8ca3" text-anchor="middle" font-family="JetBrains Mono, monospace">${s}</text>`),
+        );
+        svg += `</svg>`;
+        const legend = `<div class="trend-legend">${DIMENSIONS.map((d) => `<div class="tl-item"><span class="tl-dot" style="background:${d.color}"></span>${d.label}</div>`).join("")}</div>`;
+        return `<div class="trend-wrap">${svg}${legend}</div>`;
+      }
+      function renderPriorityList() {
+        const list = ativos().filter(
+          (s) => riskBand(s) === "alto" && s.gatilhos.length > 0,
+        );
+        if (!list.length)
+          return `<div class="callout info">Nenhum estudante com fator desencadeador ativo no momento. 👍</div>`;
+        return `<div class="table-wrap"><table><thead><tr><th>Estudante</th><th>Turma</th><th>Fator desencadeador</th><th>Escuta Ativa</th><th></th></tr></thead><tbody>
+    ${list
+      .map(
+        (s) => `<tr onclick="openStudent('${s.id}')">
+      <td><div class="stud-name">${s.nome}</div></td><td>${s.turma}</td>
+      <td><span class="badge alto"><span class="dot"></span>${s.gatilhos[0]}</span></td>
+      <td>${s.escuta.realizada ? '<span class="badge baixo"><span class="dot"></span>Realizada</span>' : '<span class="badge medio"><span class="dot"></span>Pendente</span>'}</td>
+      <td class="rowbtn">Abrir →</td>
+    </tr>`,
+      )
+      .join("")}
+  </tbody></table></div>`;
+      }
+
+      /* ================= TURMAS ================= */
+      function renderTurmas() {
+        $("#topbar").innerHTML = `
+    <div><div class="eyebrow">Visão consolidada por turma</div><h1>Turmas</h1>
+    <p class="sub">Ocupação, distribuição de risco e desfechos (conclusão/evasão/transferência) por turma.</p></div>`;
+        let html = tierBanner() + `<div class="turma-grid">`;
+        TURMAS.forEach((t) => {
+          const meta = TURMAS_META[t];
+          const list = turmaStudents(t);
+          const act = list.filter((s) => s.status === "ativo");
+          const alto = act.filter((s) => riskBand(s) === "alto").length;
+          const medio = act.filter((s) => riskBand(s) === "medio").length;
+          const baixo = act.filter((s) => riskBand(s) === "baixo").length;
+          const conc = list.filter((s) => s.status === "concluinte").length;
+          const evad = list.filter((s) => s.status === "evadido").length;
+          const total = act.length || 1;
+          html += `<div class="card pad turma-card" onclick="openTurma('${t}')">
+      <div class="tc-top">
+        <div><div class="tc-name">${t}</div><div class="tc-meta">Instrutor(a): ${meta.instrutor} · ${meta.turno}</div></div>
+        <div class="tc-occ">${act.length}/${meta.capacidade}</div>
+      </div>
+      <div class="tc-dist">
+        <span style="width:${(alto / total) * 100}%;background:var(--coral);"></span>
+        <span style="width:${(medio / total) * 100}%;background:var(--gold);"></span>
+        <span style="width:${(baixo / total) * 100}%;background:var(--teal);"></span>
+      </div>
+      <div class="tc-stats">
+        <div><b>${alto}</b>Alto risco</div>
+        <div><b>${conc}</b>Concluintes</div>
+        <div><b>${evad}</b>Evadidos</div>
+      </div>
+    </div>`;
+        });
+        html += `</div>`;
+        $("#content").innerHTML = html;
+      }
+      function openTurma(t) {
+        const meta = TURMAS_META[t];
+        const list = turmaStudents(t);
+        const act = list.filter((s) => s.status === "ativo");
+        const conc = list.filter((s) => s.status === "concluinte").length;
+        const evad = list.filter((s) => s.status === "evadido").length;
+        const transf = list.filter((s) => s.status === "transferido").length;
+        $("#overlay").classList.add("open");
+        $("#drawer").innerHTML = `
+    <div class="drawer-head">
+      <button class="close" onclick="closeDrawer()">✕</button>
+      <div class="dh-name">${t}</div>
+      <div class="dh-meta">Instrutor(a): ${meta.instrutor} · Turno: ${meta.turno} · Início: ${meta.dataInicio}</div>
+    </div>
+    <div class="drawer-body">
+      <div class="subhead">Funil da turma</div>
+      <div class="card pad" style="margin-bottom:20px;">
+        <div class="funnel">
+          <div class="fstage"><div class="fnum">${list.length}</div><div class="flbl">Matriculados</div></div>
+          <div class="fstage"><div class="fnum" style="color:var(--navy-700);">${act.length}</div><div class="flbl">Ativos</div></div>
+          <div class="fstage"><div class="fnum" style="color:var(--violet);">${conc}</div><div class="flbl">Concluintes</div></div>
+          <div class="fstage"><div class="fnum" style="color:var(--coral);">${evad}</div><div class="flbl">Evadidos</div></div>
+          <div class="fstage"><div class="fnum" style="color:#3f7fd6;">${transf}</div><div class="flbl">Transferidos</div></div>
+        </div>
+      </div>
+      <div class="subhead">Estudantes <span class="n">${list.length}</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Estudante</th><th>Risco</th><th>Situação</th><th></th></tr></thead><tbody>
+        ${list
+          .sort((a, b) => riskScore(b) - riskScore(a))
+          .map(
+            (s) => `<tr onclick="closeDrawer();openStudent('${s.id}')">
+          <td><div class="stud-name">${s.nome}</div></td>
+          <td>${s.status === "ativo" ? `<span class="badge ${riskBand(s)}"><span class="dot"></span>${bandLabel(riskBand(s))}</span>` : '<span style="color:var(--ink-faint);">—</span>'}</td>
+          <td><span class="badge ${s.status}"><span class="dot"></span>${statusLabel(s.status)}</span></td>
+          <td class="rowbtn">Abrir →</td>
+        </tr>`,
+          )
+          .join("")}
+      </tbody></table></div>
+    </div>`;
+      }
+
+      /* ================= RECEPÇÃO (indicador de entrada) ================= */
+      function renderRecepcao() {
+        $("#topbar").innerHTML = `
+    <div><div class="eyebrow">Passo 0 · Indicador de entrada</div><h1>Recepção &amp; matrícula</h1>
+    <p class="sub">Formulário de entrada preenchido no ato da matrícula. Alimenta automaticamente o Mapeamento de Risco (Passo 1).</p></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openIntakeForm()">＋ Nova matrícula</button></div>`;
+
+        const list = ativos()
+          .slice()
+          .sort((a, b) =>
+            (b.dataEntrada || "").localeCompare(a.dataEntrada || ""),
+          );
+        $("#content").innerHTML =
+          tierBanner() +
+          `
+    <div class="callout violet" style="margin-bottom:18px;"><span>①</span>
+      <div><strong>Indicador de entrada:</strong> cada matrícula gera um perfil inicial (perfil do candidato, prontidão tecnológica, letramento digital e motivação). As respostas geram uma estimativa inicial de risco nas 5 dimensões do SAP, que o SOE/instrutor refina depois no Mapeamento.</div>
+    </div>
+    <div class="card">
+      <div class="table-wrap"><table><thead><tr><th>Estudante</th><th>Turma</th><th>Data de matrícula</th><th>Como chegou</th><th>Letramento digital</th><th>Risco inicial</th><th></th></tr></thead><tbody>
+        ${
+          list.length
+            ? list
+                .map(
+                  (s) => `<tr onclick="openStudent('${s.id}')">
+          <td><div class="stud-name">${s.nome}</div><div class="stud-meta">${s.matricula.faixaEtaria || s.matricula.idade + " anos" || ""}</div></td>
+          <td>${s.turma}</td>
+          <td>${s.dataEntrada}</td>
+          <td>${s.matricula.comoChegou || s.matricula.comoConheceu || "—"}</td>
+          <td>${s.matricula.letramentoDigital !== undefined ? s.matricula.letramentoDigital + "/100" : "—"}</td>
+          <td><span class="badge ${riskBand(s)}"><span class="dot"></span>${bandLabel(riskBand(s))}</span></td>
+          <td class="rowbtn">Ver ficha →</td>
+        </tr>`,
+                )
+                .join("")
+            : `<tr class="empty-row"><td colspan="7">Nenhuma matrícula registrada.</td></tr>`
+        }
+      </tbody></table></div>
+    </div>`;
+      }
+
+      /* Checklist de letramento digital — substitui as 9 perguntas Sim/Não do
+   formulário original por um único checklist multi-seleção. */
+      const SKILLS_DIGITAIS = [
+        { key: "nav", label: "Navegador e sites de busca" },
+        { key: "email", label: "Verificar e-mail" },
+        { key: "texto", label: "Editor de texto (Word ou similar)" },
+        { key: "apres", label: "Apresentações (PowerPoint ou similar)" },
+        {
+          key: "planPreenche",
+          label: "Planilhas — preencher dados (Excel ou similar)",
+        },
+        { key: "planCalc", label: "Planilhas — cálculos/estatísticas básicas" },
+        { key: "reuniao", label: "Reuniões online (Teams/Zoom/Meet)" },
+        { key: "pdf", label: "Converter arquivos em PDF" },
+        { key: "zip", label: "Compactar/descompactar arquivos (.zip/.rar)" },
+      ];
+
+      function openIntakeForm() {
+        $("#overlay").classList.add("open");
+        $("#drawer").innerHTML = `
+    <div class="drawer-head"><button class="close" onclick="closeDrawer()">✕</button>
+      <div class="dh-name">Nova matrícula</div>
+      <div class="dh-meta">Formulário de indicador de entrada · reformulado a partir do diagnóstico do candidato</div>
+    </div>
+    <div class="drawer-body">
+
+      <div class="subhead">A · Identificação e matrícula <span class="n">novo</span></div>
+      <div class="section-block">
+        <div class="field"><label>Nome completo *</label><input type="text" id="fNome" placeholder="Nome do candidato"></div>
+        <div class="field-row">
+          <div class="field"><label>Curso/turma *</label><select id="fTurma">${TURMAS.map((t) => `<option value="${t}">${t} — ${TURMAS_META[t].instrutor}</option>`).join("")}</select></div>
+          <div class="field"><label>Data de matrícula *</label><input type="date" id="fData" value="${new Date().toISOString().slice(0, 10)}"></div>
+        </div>
+        <div class="field"><label>Telefone/WhatsApp *</label><input type="tel" id="fTel" placeholder="(61) 90000-0000"></div>
+      </div>
+
+      <div class="subhead">B · Perfil do candidato</div>
+      <div class="section-block">
+        <div class="field"><label>1 · Como você chegou até o curso?</label>
+          <div class="radio-grid" id="fChegou">
+            <button type="button" class="radio-pill checked" data-val="Site do SENAI DF">Site do SENAI DF</button>
+            <button type="button" class="radio-pill" data-val='Indicação "boca a boca"'>Indicação "boca a boca"</button>
+            <button type="button" class="radio-pill" data-val="Já era estudante do SENAI">Já era estudante do SENAI</button>
+            <button type="button" class="radio-pill" data-val="outro">Outro</button>
+          </div>
+          <input type="text" id="fChegouOutro" class="hidden-cond" style="display:none;margin-top:8px;" placeholder="Qual?">
+        </div>
+        <div class="field-row">
+          <div class="field"><label>2 · Faixa etária</label>
+            <select id="fFaixa"><option>14 a 17 anos</option><option selected>18 a 24 anos</option><option>25 a 35 anos</option><option>36 a 50 anos</option><option>Mais de 50 anos</option></select>
+          </div>
+          <div class="field"><label>3 · Região administrativa onde mora</label><input type="text" id="fRegiao" placeholder="Ex.: Ceilândia, Taguatinga…"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>4 · Escolaridade</label>
+            <select id="fEscolaridade">
+              <option>Ensino fundamental incompleto</option><option>Ensino fundamental completo</option>
+              <option>Ensino médio incompleto</option><option selected>Ensino médio completo</option>
+              <option>Ensino superior incompleto</option><option>Ensino superior completo</option>
+              <option>Pós-graduação incompleta</option><option>Pós-graduação completa</option>
+              <option>Mestrado</option><option>Doutorado</option>
+            </select>
+          </div>
+          <div class="field"><label>5 · Atua na área do curso?</label>
+            <select id="fAtua"><option value="nao">Não atuo, sou estudante</option><option value="ate2">Sim, até 2 anos de experiência</option><option value="mais2">Sim, com mais de 2 anos de experiência</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="subhead">C · Prontidão tecnológica <span class="n">risco E-ESC</span></div>
+      <div class="section-block">
+        <div class="field"><label>6 · Em qual recurso, preferencialmente, você irá realizar o curso?</label>
+          <div class="radio-grid" id="fRecurso">
+            <button type="button" class="radio-pill" data-val="Computador pessoal">Computador pessoal</button>
+            <button type="button" class="radio-pill" data-val="Computador no trabalho">Computador no trabalho</button>
+            <button type="button" class="radio-pill" data-val="Computador na escola">Computador na escola</button>
+            <button type="button" class="radio-pill checked" data-val="Celular">Celular</button>
+            <button type="button" class="radio-pill" data-val="Tablet">Tablet</button>
+            <button type="button" class="radio-pill" data-val="outro">Outro</button>
+          </div>
+          <input type="text" id="fRecursoOutro" class="hidden-cond" style="display:none;margin-top:8px;" placeholder="Qual recurso?">
+        </div>
+        <div class="field"><label>7 · Velocidade média da sua conexão de internet</label>
+          <select id="fInternet"><option>Muito lenta</option><option>Lenta</option><option selected>Razoável</option><option>Boa</option><option>Excelente</option></select>
+        </div>
+        <div class="field"><label>8 · Você possui alguma necessidade que precise de recurso de acessibilidade?</label>
+          <div class="radio-grid" id="fAcess"><button type="button" class="radio-pill" data-val="sim">Sim</button><button type="button" class="radio-pill checked" data-val="nao">Não</button></div>
+          <input type="text" id="fAcessQual" class="hidden-cond" style="display:none;margin-top:8px;" placeholder="Qual recurso de acessibilidade você necessita?">
+        </div>
+      </div>
+
+      <div class="subhead">D · Letramento digital <span class="n">risco E-PROF/E-EST</span></div>
+      <div class="section-block">
+        <div class="field"><label>9 · Marque as ferramentas/tarefas que você já sabe fazer sozinho(a):</label>
+          <div class="checklist" id="fSkills">
+            ${SKILLS_DIGITAIS.map((s) => `<label class="chk-item"><input type="checkbox" value="${s.key}"> ${s.label}</label>`).join("")}
+          </div>
+          <div class="hint">Substitui as antigas perguntas separadas de Sim/Não — gera um índice único de letramento digital.</div>
+        </div>
+      </div>
+
+      <div class="subhead">E · Motivação e expectativa <span class="n">risco E-EST</span></div>
+      <div class="section-block">
+        <div class="field"><label>10 · Para você, o conteúdo do curso representa, principalmente, uma contribuição:</label>
+          <div class="radio-grid" id="fContrib">
+            <button type="button" class="radio-pill" data-val="Pessoal">Pessoal</button>
+            <button type="button" class="radio-pill checked" data-val="Profissional">Profissional</button>
+            <button type="button" class="radio-pill" data-val="Acadêmica">Acadêmica</button>
+            <button type="button" class="radio-pill" data-val="Indiferente">Indiferente</button>
+          </div>
+        </div>
+        <div class="field"><label>11 · Qual a importância do certificado emitido ao final do curso?</label>
+          <div class="radio-grid" id="fCertificado">
+            <button type="button" class="radio-pill checked" data-val="Muito importante">Muito importante</button>
+            <button type="button" class="radio-pill" data-val="Pouco importante">Pouco importante</button>
+            <button type="button" class="radio-pill" data-val="Indiferente">Indiferente</button>
+          </div>
+        </div>
+        <div class="field"><label>12 · Expectativa de concluir o curso (1 = baixa · 5 = muito alta)</label>
+          <div class="slider-row"><input type="range" id="fExpect" min="1" max="5" value="4"><span class="slider-val" id="fExpectVal">4</span></div>
+        </div>
+      </div>
+
+      <div class="subhead">F · Consentimento</div>
+      <div class="section-block">
+        <label class="chk-item"><input type="checkbox" id="fConsent"> Declaro estar ciente de que os dados acima serão usados exclusivamente para acompanhamento pedagógico e prevenção da evasão, conforme a LGPD.</label>
+      </div>
+
+      <button class="btn btn-primary" id="submitIntake">Registrar matrícula e iniciar mapeamento →</button>
+    </div>`;
+
+        // radios de opção única
+        $$("#drawer .radio-grid").forEach((g) => {
+          g.querySelectorAll(".radio-pill").forEach((p) =>
+            p.addEventListener("click", () => {
+              g.querySelectorAll(".radio-pill").forEach((x) =>
+                x.classList.remove("checked"),
+              );
+              p.classList.add("checked");
+              // revela campo condicional "outro" / "qual"
+              const condMap = {
+                fChegou: "fChegouOutro",
+                fRecurso: "fRecursoOutro",
+                fAcess: "fAcessQual",
+              };
+              const condId = condMap[g.id];
+              if (condId) {
+                const show =
+                  p.dataset.val === "outro" ||
+                  (g.id === "fAcess" && p.dataset.val === "sim");
+                $("#" + condId).style.display = show ? "block" : "none";
+              }
+            }),
+          );
+        });
+        $$("#fSkills .chk-item").forEach((label) => {
+          const cb = label.querySelector("input");
+          cb.addEventListener("change", () =>
+            label.classList.toggle("checked", cb.checked),
+          );
+        });
+        $("#fExpect").addEventListener(
+          "input",
+          (e) => ($("#fExpectVal").textContent = e.target.value),
+        );
+
+        $("#submitIntake").addEventListener("click", () => {
+          const nome = $("#fNome").value.trim();
+          const tel = $("#fTel").value.trim();
+          if (!nome || !tel) {
+            toast(
+              "Preencha ao menos nome e telefone para registrar a matrícula.",
+            );
+            return;
+          }
+          const getRadio = (g) =>
+            g.querySelector(".checked")?.dataset.val || "";
+          const chegouVal =
+            getRadio($("#fChegou")) === "outro"
+              ? $("#fChegouOutro").value.trim() || "Outro"
+              : getRadio($("#fChegou"));
+          const recursoVal =
+            getRadio($("#fRecurso")) === "outro"
+              ? $("#fRecursoOutro").value.trim() || "Outro"
+              : getRadio($("#fRecurso"));
+          const acessSim = getRadio($("#fAcess")) === "sim";
+          const atua = getRadio($("#fAtua")) || $("#fAtua").value;
+          const skillsMarcadas = $$("#fSkills input:checked").map(
+            (i) => i.value,
+          );
+          const letramento = Math.round(
+            (skillsMarcadas.length / SKILLS_DIGITAIS.length) * 100,
+          );
+          const internet = $("#fInternet").value;
+          const contrib = getRadio($("#fContrib"));
+          const certificado = getRadio($("#fCertificado"));
+
+          // baseline de risco a partir das respostas de entrada (heurística simples)
+          const bump = (base, cond, add) =>
+            Math.max(0, Math.min(100, base + (cond ? add : 0)));
+          let dims = { esc: 25, prof: 25, fam: 20, com: 20, est: 25 };
+          // C · prontidão tecnológica -> E-ESC
+          dims.esc = bump(dims.esc, internet === "Muito lenta", 30);
+          dims.esc = bump(dims.esc, internet === "Lenta", 16);
+          dims.esc = bump(dims.esc, recursoVal === "Celular", 10);
+          dims.esc = bump(dims.esc, acessSim, 12);
+          // D · letramento digital -> E-PROF / E-EST (quanto menor o índice, maior o risco)
+          dims.prof = Math.max(
+            0,
+            Math.min(100, dims.prof + Math.round((100 - letramento) * 0.45)),
+          );
+          dims.est = Math.max(
+            0,
+            Math.min(100, dims.est + Math.round((100 - letramento) * 0.15)),
+          );
+          // E · motivação -> E-EST
+          dims.est = bump(dims.est, contrib === "Indiferente", 25);
+          dims.est = bump(
+            dims.est,
+            certificado === "Indiferente" || certificado === "Pouco importante",
+            15,
+          );
+          dims.est = bump(dims.est, parseInt($("#fExpect").value, 10) <= 2, 20);
+
+          const id = "st" + Math.random().toString(36).slice(2, 8);
+          const turma = $("#fTurma").value;
+          STUDENTS.push({
+            id,
+            nome,
+            turma,
+            dims,
+            gatilhos: [],
+            status: "ativo",
+            dataEntrada: $("#fData").value,
+            dataSaida: null,
+            motivoSaida: null,
+            matricula: {
+              telefone: tel,
+              comoChegou: chegouVal,
+              faixaEtaria: $("#fFaixa").value,
+              regiao: $("#fRegiao").value,
+              escolaridade: $("#fEscolaridade").value,
+              atuaArea: atua,
+              recurso: recursoVal,
+              internet,
+              acessibilidade: acessSim,
+              acessibilidadeQual: acessSim ? $("#fAcessQual").value.trim() : "",
+              letramentoDigital: letramento,
+              skillsDigitais: skillsMarcadas,
+              contribuicao: contrib,
+              certificado,
+              expectativa: parseInt($("#fExpect").value, 10),
+            },
+            historico: [{ data: $("#fData").value, dims: { ...dims } }],
+            escuta: {
+              realizada: false,
+              data: "",
+              resumo: "",
+              encaminhamentos: [],
+            },
+            acoes: [],
+            buscaAtivaStatus: null,
+            buscaAtivaLog: [],
+          });
+          toast(
+            `Matrícula de ${nome} registrada. Risco inicial calculado — refine no Mapeamento.`,
+          );
+          closeDrawer();
+          setView("mapeamento");
+        });
+      }
+
+      /* ================= MAPEAMENTO ================= */
+      let mapFilterBand = "todos",
+        mapSearch = "",
+        mapTurma = "todas";
+      function renderMapeamento() {
+        $("#topbar").innerHTML = `
+    <div><div class="eyebrow">Passo 1 · Mapeamento de risco</div><h1>Mapeamento de risco de evasão</h1>
+    <p class="sub">Questionário bimestral. Ajuste as 5 dimensões de cada estudante para recalcular o risco automaticamente.</p></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="toast('Novo ciclo de mapeamento simulado — aplicação de setembro registrada.')">＋ Novo ciclo de aplicação</button></div>`;
+
+        const act = ativos().filter((s) => {
+          const okBand =
+            mapFilterBand === "todos" || riskBand(s) === mapFilterBand;
+          const okSearch =
+            s.nome.toLowerCase().includes(mapSearch.toLowerCase()) ||
+            s.turma.toLowerCase().includes(mapSearch.toLowerCase());
+          const okTurma = mapTurma === "todas" || s.turma === mapTurma;
+          return okBand && okSearch && okTurma;
+        });
+
+        $("#content").innerHTML =
+          tierBanner() +
+          `
+    <div class="toolbar">
+      <div class="search"><input id="mapSearchInput" type="text" placeholder="Buscar por nome ou turma…" value="${mapSearch}"></div>
+      <select class="select" id="mapTurmaSel"><option value="todas">Todas as turmas</option>${TURMAS.map((t) => `<option value="${t}" ${mapTurma === t ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <div class="chip-filters">${["todos", "alto", "medio", "baixo"].map((b) => `<button class="chip ${mapFilterBand === b ? "active" : ""}" data-band="${b}">${b === "todos" ? "Todos" : bandLabel(b)}</button>`).join("")}</div>
+    </div>
+    <div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>Estudante</th><th>Turma</th><th>Dimensões</th><th>Risco</th><th>Fator desencadeador</th><th></th></tr></thead>
+      <tbody>${
+        act.length
+          ? act
+              .sort((a, b) => riskScore(b) - riskScore(a))
+              .map(
+                (s) => `
+        <tr onclick="openStudent('${s.id}')">
+          <td><div class="stud-name">${s.nome}</div><div class="stud-meta">${s.id.toUpperCase()}</div></td>
+          <td>${s.turma}</td>
+          <td><div class="mini-dims">${DIMENSIONS.map((d) => `<span class="mini-dim" style="background:${d.color};opacity:${(s.dims[d.key] / 100).toFixed(2)}"></span>`).join("")}</div></td>
+          <td><span class="badge ${riskBand(s)}"><span class="dot"></span>${bandLabel(riskBand(s))} · ${riskScore(s)}</span></td>
+          <td>${s.gatilhos.length ? s.gatilhos.map((g) => `<span class="badge alto" style="margin-right:4px;"><span class="dot"></span>${g}</span>`).join("") : '<span style="color:var(--ink-faint);">—</span>'}</td>
+          <td class="rowbtn">Abrir →</td>
+        </tr>`,
+              )
+              .join("")
+          : `<tr class="empty-row"><td colspan="6">Nenhum estudante encontrado para esse filtro.</td></tr>`
+      }
+      </tbody></table></div></div>`;
+        $("#mapSearchInput").addEventListener("input", (e) => {
+          mapSearch = e.target.value;
+          renderMapeamento();
+        });
+        $("#mapTurmaSel").addEventListener("change", (e) => {
+          mapTurma = e.target.value;
+          renderMapeamento();
+        });
+        $$(".chip[data-band]").forEach((c) =>
+          c.addEventListener("click", () => {
+            mapFilterBand = c.dataset.band;
+            renderMapeamento();
+          }),
+        );
+      }
+
+      /* ================= ESCUTA ATIVA ================= */
+      function renderEscuta() {
+        $("#topbar").innerHTML = `
+    <div><div class="eyebrow">Passo 2 · Interpretação &amp; Escuta Ativa</div><h1>Escuta ativa</h1>
+    <p class="sub">Entrevista qualitativa estruturada com estudantes de médio/alto risco.</p></div>`;
+        const candidatos = ativos().filter((s) => riskBand(s) !== "baixo");
+        const pendentes = candidatos.filter((s) => !s.escuta.realizada);
+        const feitas = candidatos.filter((s) => s.escuta.realizada);
+        $("#content").innerHTML =
+          tierBanner() +
+          `
+    <div class="callout info" style="margin-bottom:18px;"><span>◐</span><div><strong>Como funciona:</strong> conduzida pelo SOE/orientador com base num roteiro por dimensão. Direciona as Ações Preventivas do Passo 3.</div></div>
+    <div class="section-title">Pendentes de Escuta Ativa <span style="color:var(--ink-faint);font-weight:500;">(${pendentes.length})</span></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:10px;margin-bottom:26px;">
+      ${pendentes.length ? pendentes.map((s) => escutaCard(s, false)).join("") : `<div class="callout gold">Nenhuma escuta pendente. Bom trabalho! 🎉</div>`}
+    </div>
+    <div class="section-title">Escutas já realizadas <span style="color:var(--ink-faint);font-weight:500;">(${feitas.length})</span></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:10px;">
+      ${feitas.length ? feitas.map((s) => escutaCard(s, true)).join("") : `<div class="callout info">Ainda nenhuma escuta concluída.</div>`}
+    </div>`;
+      }
+      function escutaCard(s, done) {
+        return `<div class="card pad" style="cursor:pointer;" onclick="openStudent('${s.id}','escuta')">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+      <div><div class="stud-name">${s.nome}</div><div class="stud-meta">${s.turma}</div></div>
+      <span class="badge ${riskBand(s)}"><span class="dot"></span>${bandLabel(riskBand(s))}</span>
+    </div>
+    <div style="margin-top:12px;font-size:12.2px;color:var(--ink-soft);line-height:1.5;">${done ? s.escuta.resumo || "Sem resumo registrado." : "Aguardando realização da entrevista estruturada."}</div>
+    <div style="margin-top:12px;"><button class="btn btn-sm ${done ? "" : "btn-primary"}" onclick="event.stopPropagation();openStudent('${s.id}','escuta')">${done ? "Ver registro" : "Realizar escuta"} →</button></div>
+  </div>`;
+      }
+
+      /* ================= AÇÕES PREVENTIVAS ================= */
+      function renderAcoes() {
+        $("#topbar").innerHTML = `
+    <div><div class="eyebrow">Passo 3 · Ações preventivas</div><h1>Ações preventivas</h1>
+    <p class="sub">Universais (todos), seletivas (risco mapeado) e indicativas (encaminhamento específico).</p></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="toast('Use o cadastro do estudante para adicionar uma nova ação preventiva.')">＋ Nova ação</button></div>`;
+        const act = ativos();
+        const cols = [
+          {
+            key: "universal",
+            label: "Universais",
+            desc: "Para todos os estudantes",
+          },
+          {
+            key: "seletiva",
+            label: "Seletivas",
+            desc: "Estudantes com risco mapeado",
+          },
+          {
+            key: "indicativa",
+            label: "Indicativas",
+            desc: "Encaminhamento individual",
+          },
+        ];
+        $("#content").innerHTML =
+          tierBanner() +
+          `<div class="kanban">
+    ${cols
+      .map((c) => {
+        const items = [];
+        act.forEach((s) =>
+          s.acoes
+            .filter((a) => a.tipo === c.key)
+            .forEach((a) => items.push({ ...a, stud: s })),
+        );
+        return `<div class="kcol"><div class="kcol-head"><b>${c.label}</b><span class="n">${items.length}</span></div>
+        <div style="font-size:11px;color:var(--ink-faint);padding:0 6px 10px;">${c.desc}</div>
+        ${items.length ? items.map((it) => kcard(it)).join("") : `<div class="empty-kanban">Nenhuma ação registrada</div>`}</div>`;
+      })
+      .join("")}</div>`;
+      }
+      function kcard(it) {
+        const sl = {
+          pendente: "A iniciar",
+          andamento: "Em andamento",
+          concluida: "Concluída",
+        };
+        return `<div class="kcard"><span class="ktype ${it.tipo}">${it.tipo}</span><div class="ktitle">${it.titulo}</div>
+    <div class="kstud" onclick="openStudent('${it.stud.id}')" style="cursor:pointer;text-decoration:underline;">${it.stud.nome} · ${it.stud.turma}</div>
+    <span class="badge ${it.status === "concluida" ? "baixo" : it.status === "andamento" ? "medio" : "evadiu"}"><span class="dot"></span>${sl[it.status]}</span>
+    <div class="kactions"><button class="btn btn-sm" onclick="advanceAcao('${it.stud.id}','${it.id}')">Avançar status →</button></div></div>`;
+      }
+      function advanceAcao(studId, acaoId) {
+        const s = STUDENTS.find((x) => x.id === studId);
+        const a = s.acoes.find((x) => x.id === acaoId);
+        const order = ["pendente", "andamento", "concluida"];
+        a.status = order[(order.indexOf(a.status) + 1) % order.length];
+        toast(
+          `Ação "${a.titulo}" atualizada para "${a.status === "andamento" ? "Em andamento" : a.status === "concluida" ? "Concluída" : "A iniciar"}".`,
+        );
+        render();
+      }
+
+      /* ================= BUSCA ATIVA (indicador de saída) ================= */
+      function renderBusca() {
+        $("#topbar").innerHTML = `
+    <div><div class="eyebrow">Indicador de saída · ação corretiva</div><h1>Busca ativa</h1>
+    <p class="sub">Estudantes que evadiram no decorrer do curso. Metodologia inspirada na Busca Ativa Escolar (UNICEF · Undime).</p></div>`;
+        const list = STUDENTS.filter((s) => s.status === "evadido");
+        const statusMeta = {
+          sem_contato: { label: "Sem contato", pct: 15, color: "var(--coral)" },
+          em_contato: {
+            label: "Em contato com a família",
+            pct: 55,
+            color: "var(--gold)",
+          },
+          rematriculado: {
+            label: "Rematriculado",
+            pct: 100,
+            color: "var(--teal)",
+          },
+        };
+        $("#content").innerHTML =
+          tierBanner() +
+          `
+    <div class="callout gold" style="margin-bottom:18px;"><span>↺</span><div><strong>Busca ativa é corretiva, não preventiva.</strong> Entra em ação quando as ações preventivas não evitaram a evasão. Saiba mais em <a href="https://buscaativaescolar.org.br/" target="_blank" rel="noopener">buscaativaescolar.org.br</a>.</div></div>
+    ${
+      list.length
+        ? list
+            .map((s) => {
+              const m = statusMeta[s.buscaAtivaStatus];
+              return `<div class="ba-item"><div class="ba-av">${s.nome
+                .split(" ")
+                .map((n) => n[0])
+                .slice(0, 2)
+                .join("")}</div>
+        <div class="ba-body"><div class="ba-name">${s.nome} <span style="font-weight:400;color:var(--ink-faint);">· ${s.turma}</span></div>
+        <div class="ba-meta">${s.buscaAtivaLog.length ? s.buscaAtivaLog[s.buscaAtivaLog.length - 1].nota : "Sem registros ainda."}</div>
+        <div class="progress-track"><div class="progress-fill" style="width:${m.pct}%;background:${m.color};"></div></div></div>
+        <div style="text-align:right;flex-shrink:0;"><span class="badge evadiu" style="margin-bottom:8px;display:inline-flex;"><span class="dot"></span>${m.label}</span><br>
+        <button class="btn btn-sm" onclick="advanceBusca('${s.id}')">Registrar avanço →</button></div></div>`;
+            })
+            .join("")
+        : `<div class="callout info">Nenhum estudante em busca ativa no momento. 🎉</div>`
+    }`;
+      }
+      function advanceBusca(id) {
+        const s = STUDENTS.find((x) => x.id === id);
+        const order = ["sem_contato", "em_contato", "rematriculado"];
+        const i = order.indexOf(s.buscaAtivaStatus);
+        if (i < order.length - 1) {
+          s.buscaAtivaStatus = order[i + 1];
+          const notas = {
+            em_contato:
+              "Contato estabelecido com a família — visita residencial agendada.",
+            rematriculado: "Estudante rematriculado e retornou às aulas.",
+          };
+          s.buscaAtivaLog.push({
+            data: new Date().toISOString().slice(0, 10),
+            nota: notas[s.buscaAtivaStatus],
+          });
+          if (s.buscaAtivaStatus === "rematriculado") {
+            s.status = "ativo";
+            toast(`${s.nome} rematriculado(a) — retornou à lista de ativos.`);
+          } else toast(`${s.nome}: status atualizado.`);
+        } else toast(`${s.nome} já está com o status máximo.`);
+        render();
+      }
+
+      /* ================= STUDENT DRAWER ================= */
+      let drawerTab = "mapeamento";
+      function openStudent(id, tab) {
+        drawerTab = tab || "mapeamento";
+        const s = STUDENTS.find((x) => x.id === id);
+        $("#overlay").classList.add("open");
+        $("#drawer").innerHTML = drawerHTML(s);
+        wireDrawer(s);
+      }
+      function closeDrawer() {
+        $("#overlay").classList.remove("open");
+        render();
+      }
+      $("#overlay").addEventListener("click", (e) => {
+        if (e.target.id === "overlay") closeDrawer();
+      });
+
+      function drawerHTML(s) {
+        return `
+  <div class="drawer-head"><button class="close" onclick="closeDrawer()">✕</button>
+    <div class="dh-name">${s.nome}</div>
+    <div class="dh-meta">${s.turma} · ${s.id.toUpperCase()} · <span class="badge ${s.status}" style="vertical-align:middle;"><span class="dot"></span>${statusLabel(s.status)}</span></div>
+  </div>
+  <div class="drawer-body">
+    <div class="dtabs">
+      <button class="dtab" data-tab="matricula">Matrícula</button>
+      <button class="dtab" data-tab="mapeamento">Mapeamento</button>
+      <button class="dtab" data-tab="escuta">Escuta ativa</button>
+      <button class="dtab" data-tab="acoes">Ações preventivas</button>
+    </div>
+
+    <div class="dpane" data-pane="matricula">
+      <div class="subhead">Dados de entrada</div>
+      ${renderMatriculaFields(s)}
+      <div class="subhead">Indicador de saída</div>
+      <div class="field"><label>Situação atual</label>
+        <select id="statusSel">
+          <option value="ativo" ${s.status === "ativo" ? "selected" : ""}>Ativo</option>
+          <option value="concluinte" ${s.status === "concluinte" ? "selected" : ""}>Concluinte</option>
+          <option value="evadido" ${s.status === "evadido" ? "selected" : ""}>Evadido</option>
+          <option value="transferido" ${s.status === "transferido" ? "selected" : ""}>Transferido</option>
+        </select>
+      </div>
+      <div class="field"><label>Data do desfecho</label><input type="date" id="statusData" value="${s.dataSaida || new Date().toISOString().slice(0, 10)}"></div>
+      <div class="field"><label>Motivo (se evasão/transferência)</label><textarea id="statusMotivo" placeholder="Descreva brevemente o motivo">${s.motivoSaida || ""}</textarea></div>
+      <button class="btn btn-gold" id="saveStatus">Registrar desfecho</button>
+    </div>
+
+    <div class="dpane" data-pane="mapeamento">
+      <div class="result-band" id="resultBand"></div>
+      ${s.gatilhos.length ? `<div class="callout gold" style="margin-bottom:16px;"><span>⚠</span><div><strong>Fator desencadeador identificado:</strong> ${s.gatilhos.join(", ")}. Presença determinante — acompanhamento individualizado obrigatório.</div></div>` : ""}
+      <div class="subhead">Dimensões do mapeamento (IAFREE)</div>
+      ${DIMENSIONS.map((d) => dimField(s, d)).join("")}
+      <div class="subhead">Fatores desencadeadores (questionário da escola)</div>
+      <div class="checklist" id="gatChecklist">
+        ${GATILHOS.map((g) => `<label class="chk-item ${s.gatilhos.includes(g) ? "checked" : ""}"><input type="checkbox" value="${g}" ${s.gatilhos.includes(g) ? "checked" : ""}> ${g}</label>`).join("")}
+      </div>
+    </div>
+
+    <div class="dpane" data-pane="escuta">
+      <div class="callout info" style="margin-bottom:16px;"><span>◐</span><div>Roteiro estruturado — registre o relato por dimensão e os encaminhamentos indicados.</div></div>
+      <div class="field"><label>Data da escuta</label><input type="date" id="escutaData" value="${s.escuta.data || new Date().toISOString().slice(0, 10)}"></div>
+      <div class="field"><label>Resumo qualitativo do relato</label><textarea id="escutaResumo" placeholder="O que o estudante relatou sobre a situação em casa, no curso e na comunidade?">${s.escuta.resumo || ""}</textarea></div>
+      <div class="field"><label>Encaminhamentos indicados</label>
+        <div class="checklist" id="encChecklist">
+          ${[
+            "Apoio pedagógico focal",
+            "Diálogo com a família",
+            "Visita residencial",
+            "Encaminhamento ao Conselho Tutelar",
+            "Encaminhamento à rede de saúde/CRAS",
+            "Estratégia socioemocional",
+          ]
+            .map(
+              (e) => `
+          <label class="chk-item ${s.escuta.encaminhamentos.includes(e) ? "checked" : ""}"><input type="checkbox" value="${e}" ${s.escuta.encaminhamentos.includes(e) ? "checked" : ""}> ${e}</label>`,
+            )
+            .join("")}
+        </div>
+      </div>
+      <button class="btn btn-primary" id="saveEscuta">Salvar escuta ativa</button>
+    </div>
+
+    <div class="dpane" data-pane="acoes">
+      <div class="subhead">Ações em andamento</div>
+      ${
+        s.acoes.length
+          ? s.acoes
+              .map(
+                (a) => `
+        <div class="kcard" style="margin-bottom:10px;"><span class="ktype ${a.tipo}">${a.tipo}</span><div class="ktitle">${a.titulo}</div>
+          <span class="badge ${a.status === "concluida" ? "baixo" : a.status === "andamento" ? "medio" : "evadiu"}"><span class="dot"></span>${a.status === "andamento" ? "Em andamento" : a.status === "concluida" ? "Concluída" : "A iniciar"}</span>
+          <div class="kactions"><button class="btn btn-sm" onclick="advanceAcao('${s.id}','${a.id}');openStudent('${s.id}','acoes')">Avançar status →</button></div></div>`,
+              )
+              .join("")
+          : `<div class="callout info" style="margin-bottom:16px;">Nenhuma ação registrada ainda.</div>`
+      }
+      <div class="subhead" style="margin-top:20px;">Adicionar nova ação</div>
+      <div class="field"><label>Título</label><input type="text" id="novaAcaoTitulo" placeholder="Ex.: Reforço escolar em Matemática"></div>
+      <div class="field"><label>Alcance</label><select id="novaAcaoTipo"><option value="universal">Universal</option><option value="seletiva" selected>Seletiva</option><option value="indicativa">Indicativa</option></select></div>
+      <button class="btn btn-gold" id="addAcaoBtn">＋ Adicionar ação</button>
+    </div>
+  </div>`;
+      }
+      /* Exibe os dados de matrícula de forma tolerante ao formato — funciona tanto
+   para alunos seed (formato antigo) quanto para os cadastrados pelo novo
+   formulário reformulado (formato SENAI-DF). */
+      function renderMatriculaFields(s) {
+        const m = s.matricula || {};
+        const rows = [];
+        rows.push(["Telefone", m.telefone || "—"]);
+        rows.push(["Data de matrícula", s.dataEntrada || "—"]);
+        if (m.faixaEtaria) rows.push(["Faixa etária", m.faixaEtaria]);
+        else if (m.idade) rows.push(["Idade", m.idade + " anos"]);
+        if (m.regiao) rows.push(["Região administrativa", m.regiao]);
+        rows.push(["Escolaridade", m.escolaridade || "—"]);
+        if (m.comoChegou) rows.push(["Como chegou ao curso", m.comoChegou]);
+        else if (m.comoConheceu) rows.push(["Como conheceu", m.comoConheceu]);
+        if (m.atuaArea)
+          rows.push([
+            "Atua na área do curso",
+            {
+              nao: "Não, é estudante",
+              ate2: "Sim, até 2 anos",
+              mais2: "Sim, +2 anos",
+            }[m.atuaArea] || m.atuaArea,
+          ]);
+        if (m.recurso) rows.push(["Recurso p/ realizar o curso", m.recurso]);
+        if (m.internet) rows.push(["Velocidade de internet", m.internet]);
+        if (m.acessibilidade !== undefined)
+          rows.push([
+            "Necessita acessibilidade",
+            m.acessibilidade
+              ? "Sim — " + (m.acessibilidadeQual || "não especificado")
+              : "Não",
+          ]);
+        if (m.letramentoDigital !== undefined)
+          rows.push([
+            "Índice de letramento digital",
+            m.letramentoDigital + "/100",
+          ]);
+        if (m.contribuicao)
+          rows.push(["Contribuição percebida do curso", m.contribuicao]);
+        if (m.certificado)
+          rows.push(["Importância do certificado", m.certificado]);
+        if (m.expectativa)
+          rows.push(["Expectativa de conclusão", m.expectativa + "/5"]);
+        if (m.renda) rows.push(["Renda familiar", m.renda]);
+        if (m.trabalha !== undefined)
+          rows.push(["Trabalha atualmente", m.trabalha ? "Sim" : "Não"]);
+        if (m.transporte) rows.push(["Meio de deslocamento", m.transporte]);
+        if (m.reprovouAntes !== undefined || m.abandonouAntes !== undefined) {
+          let txt =
+            !m.reprovouAntes && !m.abandonouAntes
+              ? "Não"
+              : [
+                  m.reprovouAntes ? "Reprovou antes" : null,
+                  m.abandonouAntes ? "Abandonou curso anterior" : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+          rows.push(["Reprovação/abandono anterior", txt]);
+        }
+        const pairs = [];
+        for (let i = 0; i < rows.length; i += 2)
+          pairs.push(rows.slice(i, i + 2));
+        return `<div class="card pad" style="margin-bottom:16px;">
+    ${pairs.map((pair) => `<div class="field-row">${pair.map(([lbl, val]) => `<div class="field"><label>${lbl}</label><div>${val}</div></div>`).join("")}</div>`).join("")}
+  </div>`;
+      }
+
+      function dimField(s, d) {
+        return `<div class="dim-card"><div class="dim-head"><span class="dim-swatch" style="background:${d.color}"></span><b>${d.label}</b><span id="dimval-${d.key}">${s.dims[d.key]}</span></div>
+    <div style="font-size:11.4px;color:var(--ink-faint);margin-bottom:10px;">${d.full}</div>
+    <div class="slider-row"><input type="range" min="0" max="100" value="${s.dims[d.key]}" data-dim="${d.key}"></div></div>`;
+      }
+      function updateResultBand(s) {
+        const band = riskBand(s),
+          sc = riskScore(s);
+        const colors = {
+          alto: ["var(--coral-light)", "#a8332d"],
+          medio: ["var(--amber-light)", "#93690b"],
+          baixo: ["var(--teal-light)", "var(--teal-dark)"],
+        };
+        const [bg, fg] = colors[band];
+        const el = $("#resultBand");
+        if (!el) return;
+        el.style.background = bg;
+        el.style.color = fg;
+        el.innerHTML = `<span class="big">${sc}</span><span>Índice de risco calculado · <strong>${bandLabel(band)}</strong>${s.gatilhos.length ? " (elevado por fator desencadeador)" : ""}</span>`;
+      }
+      function wireDrawer(s) {
+        const tabs = $$(".dtab"),
+          panes = $$(".dpane");
+        function selectTab(t) {
+          drawerTab = t;
+          tabs.forEach((b) =>
+            b.classList.toggle("active", b.dataset.tab === t),
+          );
+          panes.forEach((p) =>
+            p.classList.toggle("active", p.dataset.pane === t),
+          );
+          if (t === "mapeamento") updateResultBand(s);
+        }
+        tabs.forEach((b) =>
+          b.addEventListener("click", () => selectTab(b.dataset.tab)),
+        );
+        selectTab(drawerTab);
+
+        $$("input[type=range][data-dim]").forEach((inp) =>
+          inp.addEventListener("input", () => {
+            s.dims[inp.dataset.dim] = parseInt(inp.value, 10);
+            $("#dimval-" + inp.dataset.dim).textContent = inp.value;
+            updateResultBand(s);
+            updateCounts();
+          }),
+        );
+        $$("#gatChecklist .chk-item").forEach((label) => {
+          const cb = label.querySelector("input");
+          cb.addEventListener("change", () => {
+            label.classList.toggle("checked", cb.checked);
+            if (cb.checked && !s.gatilhos.includes(cb.value))
+              s.gatilhos.push(cb.value);
+            if (!cb.checked)
+              s.gatilhos = s.gatilhos.filter((x) => x !== cb.value);
+            updateResultBand(s);
+            updateCounts();
+          });
+        });
+        const encEl = $("#encChecklist");
+        if (encEl)
+          encEl.querySelectorAll(".chk-item").forEach((label) => {
+            const cb = label.querySelector("input");
+            cb.addEventListener("change", () =>
+              label.classList.toggle("checked", cb.checked),
+            );
+          });
+        const saveBtn = $("#saveEscuta");
+        if (saveBtn)
+          saveBtn.addEventListener("click", () => {
+            s.escuta.realizada = true;
+            s.escuta.data = $("#escutaData").value;
+            s.escuta.resumo = $("#escutaResumo").value;
+            s.escuta.encaminhamentos = $$("#encChecklist .chk-item input")
+              .filter((i) => i.checked)
+              .map((i) => i.value);
+            toast("Escuta ativa registrada com sucesso.");
+            updateCounts();
+            openStudent(s.id, "escuta");
+          });
+        const addBtn = $("#addAcaoBtn");
+        if (addBtn)
+          addBtn.addEventListener("click", () => {
+            const titulo = $("#novaAcaoTitulo").value.trim();
+            if (!titulo) {
+              toast("Descreva o título da ação antes de adicionar.");
+              return;
+            }
+            s.acoes.push({
+              id: "ac" + Math.random().toString(36).slice(2, 8),
+              titulo,
+              tipo: $("#novaAcaoTipo").value,
+              status: "pendente",
+            });
+            toast("Ação preventiva adicionada.");
+            updateCounts();
+            openStudent(s.id, "acoes");
+          });
+        const saveStatus = $("#saveStatus");
+        if (saveStatus)
+          saveStatus.addEventListener("click", () => {
+            const novo = $("#statusSel").value;
+            s.status = novo;
+            s.dataSaida = novo === "ativo" ? null : $("#statusData").value;
+            s.motivoSaida =
+              novo === "evadido" || novo === "transferido"
+                ? $("#statusMotivo").value
+                : null;
+            if (novo === "evadido" && !s.buscaAtivaStatus) {
+              s.buscaAtivaStatus = "sem_contato";
+              s.buscaAtivaLog = [
+                {
+                  data: $("#statusData").value,
+                  nota: "Estudante identificado como evadido — iniciar busca ativa.",
+                },
+              ];
+            }
+            toast(
+              `Desfecho de ${s.nome} atualizado para "${statusLabel(novo)}".`,
+            );
+            updateCounts();
+            openStudent(s.id, "matricula");
+          });
+      }
+
+      /* ---------------- mobile sidebar ---------------- */
+      function closeSidebarMobile() {
+        $("#sidebar").classList.remove("open");
+        $("#scrim").classList.remove("show");
+      }
+      $("#mobMenuBtn").addEventListener("click", () => {
+        $("#sidebar").classList.toggle("open");
+        $("#scrim").classList.toggle("show");
+      });
+      $("#scrim").addEventListener("click", closeSidebarMobile);
+
+      /* ---------------- init ---------------- */
+      renderTierSwitch();
+      renderNav();
+      setView("dashboard");
+    </script>
+  </body>
+</html>
