@@ -98,6 +98,31 @@
         gap: 10px;
         padding: 2px 6px 16px;
       }
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        background: conic-gradient(
+          from -40deg,
+          var(--teal) 0 90deg,
+          var(--gold) 90deg 180deg,
+          var(--coral) 180deg 252deg,
+          var(--violet) 252deg 306deg,
+          #4dc0b5 306deg 360deg
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      }
+      .brand-mark::after {
+        content: "";
+        width: 15px;
+        height: 15px;
+        background: var(--navy-950);
+        border-radius: 50%;
+      }
       .brand-text {
         line-height: 1.15;
       }
@@ -129,6 +154,13 @@
         letter-spacing: 0.1em;
         color: #8890c9;
         padding: 0 4px 6px;
+      }
+      .tier-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-top: 2px;
       }
       .tier-btn {
         display: flex;
@@ -200,6 +232,14 @@
         color: #fff;
         box-shadow: inset 3px 0 0 var(--gold);
       }
+      .navicon {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
       .navitem .count {
         margin-left: auto;
         font-family: var(--font-mono);
@@ -226,6 +266,14 @@
         gap: 9px;
         font-size: 12px;
         color: #c7cbf2;
+      }
+      .school-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #4de0b0;
+        box-shadow: 0 0 0 3px rgba(77, 224, 176, 0.2);
+        flex-shrink: 0;
       }
 
       .mobtop {
@@ -1424,6 +1472,7 @@
   <body>
     <div class="mobtop">
       <button id="mobMenuBtn" aria-label="Abrir menu">☰</button>
+      <div class="brand-mark" style="width: 28px; height: 28px"></div>
       <div class="brand-text"><div class="b1">SAP</div></div>
     </div>
     <div class="scrim" id="scrim"></div>
@@ -1431,6 +1480,7 @@
     <div class="shell">
       <aside class="sidebar" id="sidebar">
         <div class="brand">
+          <div class="brand-mark"></div>
           <div class="brand-text">
             <div class="b1">SAP</div>
             <div class="b2">Programa Brasil na Escola</div>
@@ -1845,13 +1895,13 @@
       let VIEW = "dashboard";
 
       const VIEW_META = {
-        dashboard: { label: "Visão geral" },
-        turmas: { label: "Turmas" },
-        recepcao: { label: "Recepção (entrada)" },
-        mapeamento: { label: "Mapeamento de risco" },
-        escuta: { label: "Escuta ativa" },
-        acoes: { label: "Ações preventivas" },
-        busca: { label: "Busca ativa (saída)" },
+        dashboard: { label: "Visão geral", icon: "◧" },
+        turmas: { label: "Turmas", icon: "▦" },
+        recepcao: { label: "Recepção (entrada)", icon: "①" },
+        mapeamento: { label: "Mapeamento de risco", icon: "②" },
+        escuta: { label: "Escuta ativa", icon: "③" },
+        acoes: { label: "Ações preventivas", icon: "④" },
+        busca: { label: "Busca ativa (saída)", icon: "↺" },
       };
 
       const $ = (sel) => document.querySelector(sel);
@@ -1864,6 +1914,7 @@
           TIERS.map(
             (t) => `
     <button class="tier-btn ${TIER === t.key ? "active" : ""}" data-tier="${t.key}">
+      <span class="tier-dot" style="background:${t.color}"></span>
       <span>${t.label}<small>${t.who}</small></span>
     </button>`,
           ).join("");
@@ -1887,7 +1938,7 @@
           allowed
             .map(
               (v) => `
-    <button class="navitem ${VIEW === v ? "active" : ""}" data-view="${v}">${VIEW_META[v].label} <span class="count" id="c-${v}">0</span></button>
+    <button class="navitem ${VIEW === v ? "active" : ""}" data-view="${v}"><span class="navicon">${VIEW_META[v].icon}</span> ${VIEW_META[v].label} <span class="count" id="c-${v}">0</span></button>
   `,
             )
             .join("");
